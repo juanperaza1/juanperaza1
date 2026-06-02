@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#D4600A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AFEDES Fichaje">
+<meta name="description" content="Sistema de registro horario AFEDES">
+<link rel="manifest" id="pwa-manifest">
+<link rel="apple-touch-icon" href="https://www.afedes.org/wp-content/uploads/2026/05/logo_afedes_png_naranja.png">
+<title>AFEDES — Registro Horario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#FFF9F5;--bg2:#FEF0E6;--bg3:#FDE5D0;--card:#FFFFFF;--card-border:#F0D4BD;
+--text:#2D1A0E;--text2:#7A5C45;--text3:#A88B72;
+--accent:#D4600A;--accent-light:#FFF0E5;--accent-text:#A14800;--accent-hover:#E87020;
+--warn:#B8860B;--warn-light:#FDF6E3;--warn-text:#8B6914;
+--danger:#C23B22;--danger-light:#FEF0ED;--danger-text:#9A2E1A;
+--purple:#5B4ABF;--purple-light:#EEEDFE;--purple-text:#3C3489;
+--blue:#2563EB;--blue-light:#EFF6FF;--blue-text:#1D4ED8;
+--green:#1B7A4A;--green-light:#E8F5ED;--green-text:#14533A;
+--radius:10px;--radius-lg:14px;
+--shadow:0 1px 3px rgba(180,80,0,.06),0 4px 12px rgba(180,80,0,.04);
+--shadow-lg:0 4px 24px rgba(180,80,0,.08);
+--font:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html{font-size:16px}
+body{font-family:var(--font);color:var(--text);background:var(--bg);min-height:100dvh;line-height:1.5;-webkit-font-smoothing:antialiased}
+input,textarea,select,button{font-family:var(--font);font-size:inherit}
+input[type="text"],input[type="email"],input[type="password"],input[type="search"],input[type="date"],input[type="tel"],input[type="number"],input[type="time"],textarea,select{width:100%;padding:10px 14px;border:1px solid var(--card-border);border-radius:var(--radius);background:#fff;color:var(--text);font-size:14px;outline:none;transition:border .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+button{cursor:pointer;border:none;background:none;color:inherit}
+.shell{max-width:520px;margin:0 auto;padding:20px 16px;min-height:100dvh;transition:max-width .3s}
+.shell.wide{max-width:100%;padding:20px 28px}
+@media(min-width:1400px){.shell.wide{padding:20px 40px}}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:500;transition:all .15s;width:100%}
+.btn-sm{padding:8px 14px;font-size:13px;width:auto}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-hover)}
+.btn-outline{border:1px solid var(--card-border);color:var(--text)}.btn-outline:hover{background:var(--bg2)}
+.btn-danger{background:var(--danger-light);color:var(--danger-text)}
+.btn-warn{background:var(--warn-light);color:var(--warn-text)}
+.btn-accent{background:var(--accent-light);color:var(--accent-text)}
+.btn-green{background:var(--green-light);color:var(--green-text)}
+.btn-lunch{background:#F3E8FF;color:#7C3AED}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--radius);font-size:12px;font-weight:500}
+.badge-green{background:var(--green-light);color:var(--green-text)}
+.badge-red{background:var(--danger-light);color:var(--danger-text)}
+.badge-amber{background:var(--warn-light);color:var(--warn-text)}
+.badge-purple{background:var(--purple-light);color:var(--purple-text)}
+.badge-blue{background:var(--blue-light);color:var(--blue-text)}
+.badge-orange{background:var(--accent-light);color:var(--accent-text)}
+.badge-lunch{background:#F3E8FF;color:#7C3AED}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.metric{background:var(--bg2);border-radius:var(--radius);padding:14px 12px}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.metric-value{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.entry-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg2)}.entry-row:last-child{border-bottom:none}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex-shrink:0}
+.avatar-lg{width:56px;height:56px;font-size:18px}
+.av-admin{background:var(--accent-light);color:var(--accent-text)}
+.av-supervisor{background:var(--warn-light);color:var(--warn-text)}
+.av-employee{background:var(--blue-light);color:var(--blue-text)}
+.clock-display{text-align:center;margin:8px 0 20px}
+.clock-time{font-size:52px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.clock-date{font-size:13px;color:var(--text2);margin-top:2px}
+.action-grid{display:grid;gap:10px;margin-top:16px}.action-grid.cols-2{grid-template-columns:1fr 1fr}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:500;background:var(--accent);color:#fff;box-shadow:var(--shadow-lg);animation:slideDown .3s ease,fadeOut .3s ease 2.7s;pointer-events:none;display:flex;align-items:center;gap:8px}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes fadeOut{to{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.tab-bar{display:flex;gap:2px;background:var(--bg2);padding:3px;border-radius:var(--radius);margin-bottom:20px}
+.tab-btn{flex:1;padding:8px 4px;border-radius:8px;font-size:12px;font-weight:500;color:var(--text2);text-align:center;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:4px}
+.tab-btn.active{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.nav-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 16px;border-bottom:1px solid var(--card-border);margin-bottom:20px}
+.nav-user{display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:var(--radius);padding:4px 8px 4px 4px;transition:background .15s}.nav-user:hover{background:var(--bg2)}
+.nav-actions{display:flex;gap:2px}
+.nav-btn{padding:8px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:5px;transition:all .15s}
+.nav-btn:hover,.nav-btn.active{background:var(--bg2);color:var(--text)}
+.mono{font-family:var(--mono);font-size:12px;color:var(--text2)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}.empty-state i{font-size:36px;margin-bottom:8px;display:block}
+.fade-in{animation:fadeIn .3s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.hash-pill{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--bg2);font-family:var(--mono);font-size:11px;color:var(--text3)}
+.search-wrap{position:relative;margin-bottom:10px}.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px}.search-wrap input{padding-left:36px}
+.day-block{padding:14px 0;border-bottom:1px solid var(--bg2)}.day-block:last-child{border-bottom:none}
+.day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.day-date{font-weight:500;font-size:14px}
+.evidence-row{font-size:12px;color:var(--text3);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap}
+.hr-section{margin-bottom:20px}
+.hr-section-title{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:2px solid var(--accent-light)}
+.hr-field{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bg2);font-size:13px;gap:12px}
+.hr-field-label{color:var(--text2);flex-shrink:0;min-width:120px;display:flex;align-items:center;gap:6px}.hr-field-label i{font-size:14px;opacity:.6}
+.hr-field-value{font-weight:500;text-align:right;word-break:break-word}
+.hr-field-value.editable{cursor:pointer;color:var(--accent);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.hr-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--card-border)}
+.hr-header-info h2{font-size:18px;font-weight:600;margin-bottom:2px}
+.hr-header-info p{font-size:13px;color:var(--text2)}
+.hr-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;margin:2px}
+.hr-notes{background:var(--bg2);border-radius:var(--radius);padding:12px;font-size:13px;color:var(--text2);line-height:1.6;min-height:60px}
+.admin-layout{display:flex;gap:0;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;min-height:580px}
+.admin-sidebar{width:230px;flex-shrink:0;border-right:1px solid var(--card-border);overflow-y:auto;background:var(--bg2)}
+.admin-sidebar .search-wrap{padding:10px 10px 0;margin-bottom:0}.admin-sidebar .search-wrap input{font-size:12px;padding:8px 10px 8px 32px}.admin-sidebar .search-wrap i{font-size:14px;left:20px}
+.sidebar-emp{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:12px;transition:background .15s;border-left:3px solid transparent}
+.sidebar-emp:hover{background:var(--card)}.sidebar-emp.active{background:var(--card);border-left-color:var(--accent);font-weight:500}
+.sidebar-emp .avatar{width:28px;height:28px;font-size:10px}
+.sidebar-status{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.admin-main{flex:1;overflow-y:auto;padding:20px;min-width:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:16px}
+.cal-header{font-size:11px;font-weight:600;color:var(--text3);text-align:center;padding:6px 0;text-transform:uppercase}
+.cal-day{position:relative;min-height:48px;padding:4px;border-radius:6px;font-size:11px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+.cal-day:hover{background:var(--bg2)}.cal-day.today{border-color:var(--accent)}.cal-day.has-entries{background:var(--accent-light)}
+.cal-day.selected{background:var(--accent);color:#fff}.cal-day.selected .cal-hours{color:rgba(255,255,255,.8)}
+.cal-day.other-month{opacity:.3}.cal-day-num{font-weight:500;margin-bottom:2px}.cal-hours{font-size:10px;color:var(--accent-text);font-weight:500}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cal-nav h3{font-size:15px;font-weight:600}.cal-nav button{padding:6px 10px;border-radius:6px;font-size:13px}
+.cal-day.late{background:var(--danger-light)}.cal-day.late .cal-hours{color:var(--danger-text)}
+.cal-day.holiday{background:#FEF3C7;border-color:#F59E0B}.cal-day.holiday .cal-day-num{color:#92400E}.cal-holiday-label{font-size:9px;color:#92400E;line-height:1.1;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.export-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.export-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;border:none;transition:filter .15s}.export-btn:hover{filter:brightness(.92)}.export-btn i{font-size:14px}
+.export-btn.excel{background:var(--green-light);color:var(--green-text)}
+.export-btn.pdf-btn{background:var(--danger-light);color:var(--danger-text)}
+.doc-slot{border:1px solid var(--card-border);border-radius:var(--radius);padding:12px;margin-bottom:8px}
+.doc-slot-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.doc-slot-info{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.doc-slot-info i{font-size:20px;color:var(--accent);flex-shrink:0}
+.doc-slot-name{font-size:13px;font-weight:500}.doc-slot-meta{font-size:11px;color:var(--text3)}
+.doc-slot-actions{display:flex;gap:4px;flex-shrink:0}
+.doc-slot-actions button{padding:5px 8px;border-radius:6px;font-size:11px;font-weight:500;display:inline-flex;align-items:center;gap:4px;transition:all .15s}
+.doc-btn-upload{background:var(--accent-light);color:var(--accent-text)}.doc-btn-view{background:var(--blue-light);color:var(--blue-text)}.doc-btn-del{background:var(--danger-light);color:var(--danger-text)}
+.doc-file-list{margin-top:8px;padding-top:8px;border-top:1px solid var(--bg2)}
+.doc-file-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:12px}.doc-file-item:not(:last-child){border-bottom:1px solid var(--bg2)}
+.sched-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr 80px;gap:6px 10px;font-size:13px;align-items:center;margin-bottom:12px}
+.sched-total{font-weight:600;color:var(--accent);font-size:13px;text-align:center;padding:4px 8px;background:var(--accent-light);border-radius:8px}
+.sched-week-row{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 0 4px;border-top:2px solid var(--accent-light);margin-top:4px}
+.sched-day{font-weight:500;font-size:12px;color:var(--text2);text-transform:uppercase}
+.tol-badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.login-logo{display:block;max-width:180px;height:auto;margin:0 auto 20px}
+.nav-logo{height:32px;width:auto}
+@media(max-width:700px){.admin-layout{flex-direction:column}.admin-sidebar{width:100%;max-height:200px;border-right:none;border-bottom:1px solid var(--card-border)}.metric-grid{grid-template-columns:1fr 1fr}.metric-value{font-size:18px}.clock-time{font-size:42px}.action-grid.cols-2{grid-template-columns:1fr}.sched-grid{grid-template-columns:auto 1fr 1fr}}
+/* Notification popup */
+.notif-overlay{position:fixed;inset:0;background:rgba(45,26,14,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease}
+.notif-modal{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:440px;overflow:hidden;animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.notif-header{background:var(--accent);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.notif-header i{font-size:28px;opacity:.9}
+.notif-header-text h3{font-size:16px;font-weight:600;margin-bottom:2px}
+.notif-header-text p{font-size:12px;opacity:.85}
+.notif-body{padding:20px}
+.notif-emp-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);background:var(--bg2);margin-bottom:8px;font-size:13px}
+.notif-emp-row:last-child{margin-bottom:0}
+.notif-emp-name{font-weight:500;flex:1}
+.notif-emp-since{font-size:11px;color:var(--danger-text);background:var(--danger-light);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.notif-footer{padding:14px 20px;border-top:1px solid var(--card-border);display:flex;gap:8px;justify-content:flex-end}
+/* Notif bell badge */
+.notif-bell{position:relative;display:inline-flex}
+.notif-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid var(--bg)}
+/* Vacation request */
+.vac-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0}
+.vac-cal-hdr{font-size:10px;font-weight:600;color:var(--text3);text-align:center;padding:4px 0;text-transform:uppercase}
+.vac-cal-day{min-height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.vac-cal-day:hover:not(.vac-other):not(.vac-past){background:var(--bg2)}
+.vac-cal-day.vac-other{opacity:.3;cursor:default}
+.vac-cal-day.vac-past{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.vac-cal-day.vac-start{background:var(--accent);color:#fff;border-radius:6px 0 0 6px}
+.vac-cal-day.vac-end{background:var(--accent);color:#fff;border-radius:0 6px 6px 0}
+.vac-cal-day.vac-start.vac-end{border-radius:6px}
+.vac-cal-day.vac-range{background:var(--accent-light);color:var(--accent-text);border-radius:0}
+.vac-cal-day.vac-today{border-color:var(--accent);font-weight:600}
+.vac-cal-day.vac-weekend{color:var(--text3)}
+.vac-badge-pending{background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.vac-badge-approved{background:var(--green-light);color:var(--green-text);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.vac-badge-rejected{background:var(--danger-light);color:var(--danger-text);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script>
+const LOGO_ORANGE="https://www.afedes.org/wp-content/uploads/2026/05/logo_afedes_png_naranja.png";
+const LOGO_WHITE="https://www.afedes.org/wp-content/uploads/2026/05/logo-afedes-blanco.png";
+const EMP=[
+{id:"u01",dni:"78608811D",nss:"281234567801",email:"direccion@afedes.org",pin:"0811",name:"Catalina",surname:"",dept:"Dirección",role:"admin",phone:"928 123 001",mobile:"618 000 001",address:"C/ Mesa y López 42, 3ºA",city:"Las Palmas de Gran Canaria",postal:"35007",birthDate:"1978-03-15",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2010-01-15",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Directora",group:"Grupo 1",iban:"ES00 0000 0000 0000 0000 0000",children:0,disability:"No",disabilityPct:0,education:"Licenciatura Trabajo Social",certifications:"Máster Dirección ONG, PRL Básico",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:5,sickDays:0,notes:"Directora general de la asociación desde 2010."},
+{id:"u02",dni:"78608409K",nss:"281234567802",email:"jcruzr@afedes.org",pin:"0409",name:"José Gervasio",surname:"Cruz",dept:"Cruz",role:"employee",phone:"",mobile:"618 000 002",address:"",city:"Las Palmas de Gran Canaria",postal:"35008",birthDate:"1980-07-22",gender:"M",nationality:"Española",contractType:"Indefinido",contractStart:"2018-03-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnico",group:"Grupo 2",iban:"",children:1,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:3,sickDays:0,notes:""},
+{id:"u03",dni:"78674295N",nss:"281234567803",email:"empleo@afedes.org",pin:"4295",name:"Katiuska",surname:"",dept:"Empleo",role:"admin",phone:"",mobile:"618 000 003",address:"",city:"Las Palmas de Gran Canaria",postal:"35009",birthDate:"1985-11-05",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2019-06-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Empleo",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Psicología",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:2,sickDays:0,notes:""},
+{id:"u04",dni:"78624410X",nss:"281234567804",email:"informacion@afedes.org",pin:"4410",name:"Sofía",surname:"",dept:"Información",role:"employee",phone:"",mobile:"618 000 004",address:"",city:"Las Palmas de Gran Canaria",postal:"35010",birthDate:"1990-02-18",gender:"F",nationality:"Española",contractType:"Temporal",contractStart:"2023-01-10",contractEnd:"2025-12-31",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Información",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Educación Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:4,sickDays:1,notes:""},
+{id:"u05",dni:"78635777L",nss:"281234567805",email:"comunicacion@afedes.org",pin:"5777",name:"Mónica",surname:"Mdez",dept:"Comunicación",role:"employee",phone:"",mobile:"618 000 005",address:"",city:"Las Palmas de Gran Canaria",postal:"35011",birthDate:"1988-09-30",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2020-02-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Comunicación",group:"Grupo 2",iban:"",children:2,disability:"No",disabilityPct:0,education:"Grado Periodismo",certifications:"Community Manager",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:6,sickDays:0,notes:""},
+{id:"u06",dni:"43849838Q",nss:"281234567806",email:"informatica@afedes.org",pin:"9838",name:"Juan",surname:"",dept:"Informática",role:"supervisor",phone:"",mobile:"618 000 006",address:"",city:"Las Palmas de Gran Canaria",postal:"35012",birthDate:"1982-04-12",gender:"M",nationality:"Española",contractType:"Indefinido",contractStart:"2017-09-15",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Responsable TI",group:"Grupo 1",iban:"",children:1,disability:"No",disabilityPct:0,education:"Ingeniería Informática",certifications:"CCNA, Azure Admin",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:4,sickDays:0,notes:"Responsable de sistemas e infraestructura."},
+{id:"u07",dni:"78643866N",nss:"281234567807",email:"recepcion@afedes.org",pin:"3866",name:"Güiniguada",surname:"",dept:"Recepción",role:"employee",phone:"928 123 000",mobile:"618 000 007",address:"",city:"Las Palmas de Gran Canaria",postal:"35013",birthDate:"1992-06-08",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2021-03-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Auxiliar Administrativo",group:"Grupo 3",iban:"",children:0,disability:"No",disabilityPct:0,education:"CFGS Administración",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:3,sickDays:0,notes:""},
+{id:"u08",dni:"78618544J",nss:"281234567808",email:"pdiaz2@afedes.org",pin:"8544",name:"Davinia",surname:"Díaz",dept:"Díaz",role:"employee",phone:"",mobile:"618 000 008",address:"",city:"Las Palmas de Gran Canaria",postal:"35014",birthDate:"1987-12-20",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2019-01-15",contractEnd:"",workday:"Parcial",hoursWeek:30,salary:"",category:"Técnica",group:"Grupo 2",iban:"",children:1,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:2,sickDays:0,notes:"Jornada parcial 30h/semana."},
+{id:"u09",dni:"78630321Z",nss:"281234567809",email:"proyectos@afedes.org",pin:"0321",name:"Edelin",surname:"",dept:"Proyectos",role:"employee",phone:"",mobile:"618 000 009",address:"",city:"Las Palmas de Gran Canaria",postal:"35015",birthDate:"1984-05-10",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2016-04-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Coordinadora Proyectos",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Sociología",certifications:"Gestión Proyectos Europeos",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:7,sickDays:0,notes:""},
+{id:"u10",dni:"78605626K",nss:"281234567810",email:"itinerario@afedes.org",pin:"5626",name:"Afra",surname:"",dept:"Itinerario",role:"employee",phone:"",mobile:"618 000 010",address:"",city:"Las Palmas de Gran Canaria",postal:"35016",birthDate:"1991-08-14",gender:"F",nationality:"Española",contractType:"Temporal",contractStart:"2024-01-10",contractEnd:"2025-12-31",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Itinerarios",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Educación Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:1,sickDays:0,notes:""},
+{id:"u11",dni:"78630637P",nss:"281234567811",email:"incorpora@afedes.org",pin:"0637",name:"Cibeles",surname:"",dept:"Incorpora",role:"employee",phone:"",mobile:"618 000 011",address:"",city:"Las Palmas de Gran Canaria",postal:"35017",birthDate:"1986-01-25",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2020-09-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Incorpora",group:"Grupo 2",iban:"",children:1,disability:"No",disabilityPct:0,education:"Grado Psicología",certifications:"Orientación Laboral",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:3,sickDays:0,notes:""},
+{id:"u12",dni:"43389871A",nss:"281234567812",email:"zmedina@afedes.org",pin:"9871",name:"Zoraida",surname:"Medina",dept:"Medina",role:"employee",phone:"",mobile:"618 000 012",address:"",city:"Las Palmas de Gran Canaria",postal:"35018",birthDate:"1983-10-03",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2015-06-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica",group:"Grupo 2",iban:"",children:2,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"Mediación Familiar",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:5,sickDays:0,notes:""},
+{id:"u13",dni:"78642765S",nss:"281234567813",email:"intermediacion@afedes.org",pin:"2765",name:"Jaqueline",surname:"",dept:"Intermediación",role:"employee",phone:"",mobile:"618 000 013",address:"",city:"Las Palmas de Gran Canaria",postal:"35019",birthDate:"1989-07-19",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2021-01-15",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Intermediación",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Relaciones Laborales",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:2,sickDays:0,notes:""},
+{id:"u14",dni:"78559989Q",nss:"281234567814",email:"pai@afedes.org",pin:"9989",name:"Nirma",surname:"",dept:"PAI",role:"employee",phone:"",mobile:"618 000 014",address:"",city:"Las Palmas de Gran Canaria",postal:"35020",birthDate:"1979-03-28",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2014-02-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica PAI",group:"Grupo 2",iban:"",children:3,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:8,sickDays:2,notes:""},
+{id:"u15",dni:"78711822A",nss:"281234567815",email:"proyectosayto@afedes.org",pin:"1822",name:"Liliana",surname:"",dept:"Proyectos Ayto",role:"employee",phone:"",mobile:"618 000 015",address:"",city:"Las Palmas de Gran Canaria",postal:"35021",birthDate:"1993-11-11",gender:"F",nationality:"Española",contractType:"Temporal",contractStart:"2024-03-01",contractEnd:"2026-02-28",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Proyectos",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Educación Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:1,sickDays:0,notes:""},
+{id:"u16",dni:"43486639X",nss:"281234567816",email:"prodriguez@afedes.org",pin:"6639",name:"Paula",surname:"Rodríguez",dept:"Rodríguez",role:"employee",phone:"",mobile:"618 000 016",address:"",city:"Las Palmas de Gran Canaria",postal:"35022",birthDate:"1994-04-06",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2022-05-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Psicología",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:4,sickDays:0,notes:""},
+{id:"u17",dni:"43381934R",nss:"281234567817",email:"proyectosocial@afedes.org",pin:"1934",name:"Amanda",surname:"",dept:"Proyecto Social",role:"employee",phone:"",mobile:"618 000 017",address:"",city:"Las Palmas de Gran Canaria",postal:"35023",birthDate:"1981-08-17",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2013-10-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Coordinadora Social",group:"Grupo 2",iban:"",children:2,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"Igualdad de Género",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:6,sickDays:1,notes:""},
+{id:"u18",dni:"78624264Y",nss:"281234567818",email:"promotor@afedes.org",pin:"4264",name:"Ivan",surname:"",dept:"Promotor",role:"employee",phone:"",mobile:"618 000 018",address:"",city:"Las Palmas de Gran Canaria",postal:"35024",birthDate:"1990-12-01",gender:"M",nationality:"Española",contractType:"Indefinido",contractStart:"2021-07-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Promotor",group:"Grupo 3",iban:"",children:0,disability:"No",disabilityPct:0,education:"CFGS Integración Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:3,sickDays:0,notes:""},
+{id:"u19",dni:"78615259V",nss:"281234567819",email:"prospectora1@afedes.org",pin:"5259",name:"Olga",surname:"",dept:"Prospectora",role:"employee",phone:"",mobile:"618 000 019",address:"",city:"Las Palmas de Gran Canaria",postal:"35025",birthDate:"1986-05-22",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2019-11-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Prospectora Empresas",group:"Grupo 2",iban:"",children:1,disability:"No",disabilityPct:0,education:"Grado ADE",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:5,sickDays:0,notes:""},
+{id:"u20",dni:"78616413K",nss:"281234567820",email:"inclusion@afedes.org",pin:"6413",name:"Diana",surname:"",dept:"Inclusión",role:"employee",phone:"",mobile:"618 000 020",address:"",city:"Las Palmas de Gran Canaria",postal:"35026",birthDate:"1988-02-14",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2020-04-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Inclusión",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Educación Social",certifications:"Diversidad e Inclusión",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:2,sickDays:0,notes:""},
+{id:"u21",dni:"78648203W",nss:"281234567821",email:"formacion@afedes.org",pin:"8203",name:"María",surname:"García",dept:"Formación",role:"employee",phone:"",mobile:"618 000 021",address:"",city:"Las Palmas de Gran Canaria",postal:"35027",birthDate:"1991-09-09",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2022-01-15",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Formación",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Pedagogía",certifications:"Docencia FPE",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:3,sickDays:0,notes:""},
+{id:"u22",dni:"43486525B",nss:"281234567822",email:"mediadora@afedes.org",pin:"6525",name:"Maria",surname:"Batista",dept:"Mediadora",role:"employee",phone:"",mobile:"618 000 022",address:"",city:"Las Palmas de Gran Canaria",postal:"35028",birthDate:"1987-06-30",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2018-08-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Mediadora Intercultural",group:"Grupo 2",iban:"",children:1,disability:"No",disabilityPct:0,education:"Grado Antropología Social",certifications:"Mediación Intercultural",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:4,sickDays:0,notes:""},
+{id:"u23",dni:"78646209D",nss:"281234567823",email:"empresas@afedes.org",pin:"6209",name:"Mirta",surname:"",dept:"Empresas",role:"employee",phone:"",mobile:"618 000 023",address:"",city:"Las Palmas de Gran Canaria",postal:"35029",birthDate:"1992-01-18",gender:"F",nationality:"Española",contractType:"Temporal",contractStart:"2024-06-01",contractEnd:"2025-12-31",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Empresas",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Relaciones Laborales",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:1,sickDays:0,notes:""},
+{id:"u24",dni:"43386863P",nss:"281234567824",email:"pfi@afedes.org",pin:"6863",name:"Sara",surname:"",dept:"PFI",role:"employee",phone:"",mobile:"618 000 024",address:"",city:"Las Palmas de Gran Canaria",postal:"35030",birthDate:"1983-04-21",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2017-02-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica PFI",group:"Grupo 2",iban:"",children:2,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:5,sickDays:0,notes:""},
+{id:"u25",dni:"43375176M",nss:"281234567825",email:"sociolaboral@afedes.org",pin:"5176",name:"Sandra",surname:"",dept:"Sociolaboral",role:"employee",phone:"",mobile:"618 000 025",address:"",city:"Las Palmas de Gran Canaria",postal:"35031",birthDate:"1981-11-07",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2016-09-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnica Sociolaboral",group:"Grupo 2",iban:"",children:1,disability:"No",disabilityPct:0,education:"Grado Trabajo Social",certifications:"Orientación Profesional",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:4,sickDays:0,notes:""},
+{id:"u26",dni:"43386458V",nss:"281234567826",email:"informatica_2@afedes.org",pin:"6458",name:"Aday",surname:"",dept:"Informática 2",role:"supervisor",phone:"",mobile:"618 000 026",address:"",city:"Las Palmas de Gran Canaria",postal:"35032",birthDate:"1995-07-15",gender:"M",nationality:"Española",contractType:"Indefinido",contractStart:"2022-03-01",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Técnico Informático",group:"Grupo 2",iban:"",children:0,disability:"No",disabilityPct:0,education:"Grado Ingeniería Informática",certifications:"AWS Cloud Practitioner",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:2,sickDays:0,notes:"Soporte técnico y desarrollo web."},
+{id:"u27",dni:"78624837G",nss:"281234567827",email:"prospectora@afedes.org",pin:"4837",name:"Tania",surname:"",dept:"Prospectora",role:"employee",phone:"",mobile:"618 000 027",address:"",city:"Las Palmas de Gran Canaria",postal:"35033",birthDate:"1990-10-29",gender:"F",nationality:"Española",contractType:"Indefinido",contractStart:"2023-01-15",contractEnd:"",workday:"Completa",hoursWeek:40,salary:"",category:"Prospectora",group:"Grupo 3",iban:"",children:0,disability:"No",disabilityPct:0,education:"CFGS Administración y Finanzas",certifications:"",emergencyName:"",emergencyPhone:"",emergencyRel:"",vacDays:23,vacUsed:1,sickDays:0,notes:""},
+];
+const TY={
+CLOCK_IN:{label:"Entrada",icon:"ti-login-2",badge:"badge-green",btn:"btn-primary"},
+CLOCK_OUT:{label:"Salida",icon:"ti-logout-2",badge:"badge-red",btn:"btn-danger"},
+BREAK_BREAKFAST:{label:"Pausa desayuno",icon:"ti-coffee",badge:"badge-amber",btn:"btn-warn"},
+BREAK_BREAKFAST_END:{label:"Fin desayuno",icon:"ti-player-play",badge:"badge-orange",btn:"btn-accent"},
+BREAK_LUNCH:{label:"Pausa almuerzo",icon:"ti-salad",badge:"badge-lunch",btn:"btn-lunch"},
+BREAK_LUNCH_END:{label:"Fin almuerzo",icon:"ti-player-play",badge:"badge-purple",btn:"btn-accent"},
+};
+let S={user:null,view:"clock",profileId:null,
+entries:JSON.parse(localStorage.getItem("af_e")||"[]"),
+audit:JSON.parse(localStorage.getItem("af_a")||"[]"),
+hrE:JSON.parse(localStorage.getItem("af_h")||"{}"),
+docs:JSON.parse(localStorage.getItem("af_d")||"{}"),
+sched:JSON.parse(localStorage.getItem("af_s")||"{}"),
+tol:JSON.parse(localStorage.getItem("af_t")||"{}"),
+notifCfg:JSON.parse(localStorage.getItem("af_ncfg")||'{"enabled":true,"thresholdMin":30}'),
+vacReqs:JSON.parse(localStorage.getItem("af_vac")||"[]"),
+extraAdj:JSON.parse(localStorage.getItem("af_xadj")||"[]"),
+toast:null,aTab:"calendar",aEmp:null,aMon:null,aDay:null,notifModal:false,notifDismissed:[],
+empTab:"calendar",empMon:null,empCalDay:null,vacModal:false,vacEmpId:null,_fixDate:null};
+function sv(){localStorage.setItem("af_e",JSON.stringify(S.entries));localStorage.setItem("af_a",JSON.stringify(S.audit));localStorage.setItem("af_h",JSON.stringify(S.hrE));localStorage.setItem("af_s",JSON.stringify(S.sched));localStorage.setItem("af_t",JSON.stringify(S.tol));localStorage.setItem("af_ncfg",JSON.stringify(S.notifCfg));localStorage.setItem("af_vac",JSON.stringify(S.vacReqs));localStorage.setItem("af_xadj",JSON.stringify(S.extraAdj));try{localStorage.setItem("af_d",JSON.stringify(S.docs))}catch(e){}}
+function ge(id){var e=EMP.find(function(x){return x.id===id});if(!e)return null;return Object.assign({},e,S.hrE[id]||{});}
+function shr(id,k,v){if(!S.hrE[id])S.hrE[id]={};S.hrE[id][k]=v;sv();}
+function gtol(id){return S.tol[id]||0;}
+function gsc(id){return S.sched[id]||{};}
+function gid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6);}
+function hsh(d){var h=0,s=JSON.stringify(d);for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return Math.abs(h).toString(16).padStart(8,"0").toUpperCase();}
+function ft(d){return new Date(d).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+function fd(d){return new Date(d).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric"});}
+function fday(d){return new Date(d).toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});}
+function fdur(ms){if(!ms||ms<0)return"0h 0m";return Math.floor(ms/3600000)+"h "+Math.floor((ms%3600000)/60000)+"m";}
+function tdy(){return new Date().toISOString().slice(0,10);}
+// ── EVIDENCE CAPTURE ─────────────────────────────────────────────
+var _cachedIP=null;
+function fetchIP(cb){
+if(_cachedIP){cb(_cachedIP);return;}
+fetch("https://api.ipify.org?format=json").then(function(r){return r.json();}).then(function(d){_cachedIP=d.ip;cb(d.ip);}).catch(function(){
+// Fallback: try another provider
+fetch("https://api64.ipify.org?format=json").then(function(r){return r.json();}).then(function(d){_cachedIP=d.ip;cb(d.ip);}).catch(function(){cb("IP no disponible");});
+});
+}
+function parseDevice(ua){
+var device="Desconocido",os="",browser="";
+// OS
+if(/Windows NT 10/.test(ua))os="Windows 10";
+else if(/Windows NT 11/.test(ua))os="Windows 11";
+else if(/Windows NT 6/.test(ua))os="Windows";
+else if(/Mac OS X/.test(ua))os="macOS";
+else if(/Android/.test(ua))os="Android";
+else if(/iPhone|iPad/.test(ua))os="iOS";
+else if(/Linux/.test(ua))os="Linux";
+// Browser
+if(/Edg\//.test(ua))browser="Edge";
+else if(/OPR\/|Opera/.test(ua))browser="Opera";
+else if(/Chrome\//.test(ua))browser="Chrome";
+else if(/Firefox\//.test(ua))browser="Firefox";
+else if(/Safari\//.test(ua)&&!/Chrome/.test(ua))browser="Safari";
+// Device type
+if(/Mobile|Android|iPhone/.test(ua))device="Móvil";
+else if(/iPad|Tablet/.test(ua))device="Tablet";
+else device="Ordenador";
+return{device:device,os:os,browser:browser,label:device+(os?" · "+os:"")+(browser?" · "+browser:"")};
+}
+function fetchGeoName(lat,lon,cb){
+fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lon+"&zoom=14&accept-language=es")
+.then(function(r){return r.json();})
+.then(function(d){
+var addr=d.address||{};
+var label=addr.road||(addr.neighbourhood||addr.suburb||addr.city_district||"");
+var city=addr.city||addr.town||addr.village||addr.municipality||"";
+cb((label?label+", ":"")+city);
+}).catch(function(){cb(lat.toFixed(4)+", "+lon.toFixed(4));});
+}
+function doEntry(type){
+var u=S.user,now=new Date().toISOString();
+var ua=navigator.userAgent;
+var dev=parseDevice(ua);
+var entry={
+id:gid(),userId:u.id,type:type,serverTime:now,
+ip:"obteniendo…",
+device:dev.device,os:dev.os,browser:dev.browser,deviceLabel:dev.label,
+userAgent:ua.slice(0,120),
+geo:null,geoLabel:null,
+lat:null,lon:null,
+obs:document.getElementById("obs")?document.getElementById("obs").value:"",
+hash:hsh({userId:u.id,type:type,time:now}),
+isModified:false
+};
+// Fetch real IP asynchronously
+fetchIP(function(ip){entry.ip=ip;sv();});
+// Geolocation
+if(navigator.geolocation){
+navigator.geolocation.getCurrentPosition(function(p){
+entry.lat=p.coords.latitude;
+entry.lon=p.coords.longitude;
+entry.geo=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5);
+// Reverse geocode for human-readable address
+fetchGeoName(p.coords.latitude,p.coords.longitude,function(label){
+entry.geoLabel=label;sv();
+});
+sv();
+},function(){entry.geo=null;entry.geoLabel="Ubicación no disponible";sv();},{timeout:8000,enableHighAccuracy:true});
+}else{entry.geoLabel="Geolocalización no soportada";}
+S.entries.push(entry);
+addA("Fichaje: "+TY[type].label,u.id,entry.hash);
+sv();
+toast(TY[type].label+" registrada — "+ft(now));
+ren();
+}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function calcAge(b){if(!b)return"";var d=new Date(b),t=new Date(),a=t.getFullYear()-d.getFullYear();return(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))?a-1:a;}
+function calcSen(d){if(!d)return"";var s=new Date(d),t=new Date(),y=t.getFullYear()-s.getFullYear(),m=t.getMonth()-s.getMonth();return y>0?(y+" año"+(y>1?"s":"")+(m>0?", "+m+" mes"+(m>1?"es":""):"")):m+" mes"+(m!==1?"es":"");}
+function ue(uid,df){return S.entries.filter(function(e){return e.userId===uid&&(!df||e.serverTime.slice(0,10)===df);}).sort(function(a,b){return a.serverTime.localeCompare(b.serverTime);});}
+// ══════════════════════════════════════════════════════════════════
+// MOTOR HORARIO PROFESIONAL — FASE A
+// ══════════════════════════════════════════════════════════════════
+var RULES={lateAfterMin:15,maxDailyHours:10,minBreakAfter6h:30,overtimeNeedsApproval:false,defaultDailyHours:8,flexWindowMin:30,maxWeeklyHours:40};
+var SHIFT_TYPES={FIXED:{id:"FIXED",label:"Jornada fija",icon:"ti-clock"},FLEX:{id:"FLEX",label:"Jornada flexible",icon:"ti-arrows-horizontal"},SPLIT:{id:"SPLIT",label:"Jornada partida",icon:"ti-layout-columns"},FREE:{id:"FREE",label:"Jornada libre",icon:"ti-adjustments"},ROTATING:{id:"ROTATING",label:"Turnos rotativos",icon:"ti-refresh"}};
+function schedToBlocks(sc,dayKey){if(!sc||!dayKey)return null;var day=sc[dayKey]||{};if(day.blocks&&day.blocks.length)return day;if(day.noWork===true)return{noWork:true,blocks:[]};if(!day.morningStart)return null;var blocks=[];blocks.push({type:"work",start:day.morningStart,end:day.morningEnd||"16:00"});if(day.afternoonStart&&day.afternoonEnd&&day.afternoonStart!==""&&day.afternoonEnd!==""&&day.afternoonEnd!=="00:00"){if(day.morningEnd&&day.afternoonStart>day.morningEnd)blocks.push({type:"break",start:day.morningEnd,end:day.afternoonStart});blocks.push({type:"work",start:day.afternoonStart,end:day.afternoonEnd});}return{noWork:false,blocks:blocks,shiftType:day.shiftType||"FIXED",flex:day.flex||null};}
+function timeToMins(t){if(!t||t==="")return null;var p=t.split(":");return parseInt(p[0])*60+parseInt(p[1]);}
+function minsToTime(m){if(m===null||m===undefined||isNaN(m))return"0h 0m";var am=Math.abs(m);return Math.floor(am/60)+"h "+String(am%60).padStart(2,"0")+"m";}
+function minsToMs(m){return m*60000;}
+function compH(de){
+if(!de||!de.length)return{net:0,gross:0,brk:0,lch:0,extra:0,sessions:[],breaks:[],incidents:[]};
+var entryDate=de[0].serverTime.slice(0,10);
+var isToday=entryDate===new Date().toISOString().slice(0,10);
+var eod=new Date(entryDate);eod.setHours(23,59,59,999);
+var cap=isToday?Date.now():eod.getTime();
+var w=0,brk=0,lch=0,ci=null,bs=null,ls=null;
+var sessions=[],breaks=[],incidents=[];
+for(var i=0;i<de.length;i++){var e=de[i],t=new Date(e.serverTime).getTime();
+if(e.type==="CLOCK_IN")ci=t;
+if(e.type==="CLOCK_OUT"&&ci){var dur=t-ci;w+=dur;sessions.push({start:ci,end:t,dur:dur});ci=null;}
+if(e.type==="BREAK_BREAKFAST")bs=t;
+if(e.type==="BREAK_BREAKFAST_END"&&bs){var bd=t-bs;brk+=bd;breaks.push({type:"breakfast",start:bs,end:t,dur:bd});bs=null;}
+if(e.type==="BREAK_LUNCH")ls=t;
+if(e.type==="BREAK_LUNCH_END"&&ls){var ld=t-ls;lch+=ld;breaks.push({type:"lunch",start:ls,end:t,dur:ld});ls=null;}
+}
+if(ci){var d2=cap-ci;w+=d2;sessions.push({start:ci,end:cap,dur:d2,open:true});}
+if(bs){var bd2=cap-bs;brk+=bd2;breaks.push({type:"breakfast",start:bs,end:cap,dur:bd2,open:true});}
+if(ls){var ld2=cap-ls;lch+=ld2;breaks.push({type:"lunch",start:ls,end:cap,dur:ld2,open:true});}
+var net=Math.max(0,w-lch);
+var totalWorkMins=Math.round(net/60000);
+if(totalWorkMins>RULES.maxDailyHours*60)incidents.push({type:"MAX_HOURS",msg:"Jornada supera "+RULES.maxDailyHours+"h"});
+if(totalWorkMins>360&&(brk+lch)<minsToMs(RULES.minBreakAfter6h))incidents.push({type:"MISSING_BREAK",msg:"Más de 6h sin pausa mínima"});
+var extra=Math.max(0,net-RULES.defaultDailyHours*3600000);
+return{net:net,gross:Math.max(0,w),brk:Math.max(0,brk),lch:Math.max(0,lch),extra:extra,sessions:sessions,breaks:breaks,incidents:incidents};
+}
+function calcCompliance(uid,dateStr){
+var dow=["dom","lun","mar","mie","jue","vie","sab"][new Date(dateStr).getDay()];
+var sc=gsc(uid);var dayData=schedToBlocks(sc,dow);
+if(!dayData||dayData.noWork||isHoliday(dateStr))return{status:"nowork",expected:0,actual:0,diff:0,incidents:[]};
+var expectedMins=0;
+(dayData.blocks||[]).forEach(function(b){if(b.type==="work"){var sm=timeToMins(b.start),em=timeToMins(b.end);if(sm!==null&&em!==null&&em>sm)expectedMins+=em-sm;}});
+var shiftType=dayData.shiftType||"FIXED";
+if(shiftType==="FREE")expectedMins=(dayData.mandatoryHours||RULES.defaultDailyHours)*60;
+var de=ue(uid,dateStr);var hrs=compH(de);var actualMins=Math.round(hrs.net/60000);var diff=actualMins-expectedMins;
+var status="ok";if(!de.length)status="absent";else if(diff<-(RULES.lateAfterMin))status="deficit";else if(diff>0)status="surplus";
+return{status:status,expected:expectedMins,actual:actualMins,diff:diff,incidents:hrs.incidents,shiftType:shiftType,expectedStr:minsToTime(expectedMins),actualStr:minsToTime(actualMins),diffStr:(diff>=0?"+":"")+minsToTime(Math.abs(diff))};
+}
+function getHourBalance(uid,ym){
+var p=ym.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);
+var daysInMonth=new Date(y,m,0).getDate();
+var totalExpected=0,totalActual=0,incidents=[];
+for(var d=1;d<=daysInMonth;d++){
+var ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+if(ds>tdy())break;
+var comp=calcCompliance(uid,ds);
+if(comp.status==="nowork")continue;
+totalExpected+=comp.expected;totalActual+=comp.actual;
+if(comp.status==="absent"||comp.status==="deficit")incidents.push({date:ds,status:comp.status,diff:comp.diff,diffStr:comp.diffStr});
+}
+var balance=totalActual-totalExpected;
+return{expected:totalExpected,actual:totalActual,balance:balance,extra:Math.max(0,balance),balanceMs:balance*60000,balanceStr:(balance>=0?"+":"")+minsToTime(Math.abs(balance)),positive:balance>=0,incidents:incidents};
+}
+function getSchedEnd(uid,dateStr){
+var dow=["dom","lun","mar","mie","jue","vie","sab"][new Date(dateStr).getDay()];
+var sc=gsc(uid);var dayData=schedToBlocks(sc,dow);
+if(!dayData||dayData.noWork)return null;
+var workBlocks=(dayData.blocks||[]).filter(function(b){return b.type==="work";});
+if(!workBlocks.length)return null;
+return workBlocks[workBlocks.length-1].end||null;
+}
+function chkTol(uid){
+var sc=gsc(uid);
+var todayDow=["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()];
+var dayData=schedToBlocks(sc,todayDow);
+if(!dayData||dayData.noWork)return null;
+var firstWork=dayData.blocks&&dayData.blocks.find(function(b){return b.type==="work";});
+var expectedStart=firstWork?firstWork.start:(sc.start||null);
+if(!expectedStart)return null;
+var tl=gtol(uid)||RULES.lateAfterMin;
+var te=ue(uid,tdy()),ci=te.find(function(e){return e.type==="CLOCK_IN";});
+if(!ci)return null;
+var ct=new Date(ci.serverTime);var p2=expectedStart.split(":");var sd=new Date(ct);sd.setHours(parseInt(p2[0]),parseInt(p2[1]),0,0);
+var dm=Math.round((ct-sd)/60000);
+if(dm>tl)return{status:"late",min:dm,expected:expectedStart};
+if(dm<-tl)return{status:"early",min:Math.abs(dm),expected:expectedStart};
+return{status:"ok",min:dm,expected:expectedStart};
+}
+function getMissedExitDays(uid){var today=tdy();var all=ue(uid).filter(function(e){return e.serverTime.slice(0,10)<today;});var days={};all.forEach(function(e){var d=e.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(e);});var missed=[];Object.keys(days).forEach(function(d){var de=days[d];var hasIn=de.some(function(e){return e.type==="CLOCK_IN";});var hasOut=de.some(function(e){return e.type==="CLOCK_OUT";});if(hasIn&&!hasOut)missed.push(d);});return missed.sort().reverse();}
+function fixMissedExit(dateStr){S._fixDate=dateStr;ren();}
+function submitFixedExit(){var dateStr=S._fixDate;if(!dateStr)return;var timeInput=$("fix-exit-time");if(!timeInput||!timeInput.value){toast("Introduce la hora de salida");return;}var obsInput=$("fix-exit-obs");var obs=(obsInput?obsInput.value.trim():"")||"Salida registrada manualmente por olvido";var timeVal=timeInput.value;var localDt=new Date(dateStr+"T"+timeVal+":00");var dayEntries=ue(S.user.id,dateStr);var ci=dayEntries.find(function(e){return e.type==="CLOCK_IN";});if(ci&&localDt<=new Date(ci.serverTime)){toast("La hora de salida debe ser posterior a la entrada ("+ft(ci.serverTime)+")");return;}if(localDt>new Date()){toast("La hora de salida no puede ser en el futuro");return;}var fixTime=localDt.toISOString();var empId=S.user.id;var entry={id:gid(),userId:empId,type:"CLOCK_OUT",serverTime:fixTime,ip:"corrección manual",device:"—",os:"—",browser:"—",deviceLabel:"Corrección manual",userAgent:"",geo:null,geoLabel:"Corrección manual",lat:null,lon:null,obs:obs,hash:hsh({userId:empId,type:"CLOCK_OUT",time:fixTime}),isModified:true};S.entries.push(entry);addA("Corrección salida: "+fd(dateStr)+" "+timeVal+" — "+obs,empId,entry.hash);sv();S._fixDate=null;toast("Salida corregida: "+fd(dateStr)+" a las "+timeVal);ren();}
+function cancelFixedExit(){S._fixDate=null;ren();}
+function nxAct(uid){var t=ue(uid,tdy()),l=t[t.length-1];if(!l)return["CLOCK_IN"];switch(l.type){case"CLOCK_IN":case"BREAK_BREAKFAST_END":case"BREAK_LUNCH_END":return["BREAK_BREAKFAST","BREAK_LUNCH","CLOCK_OUT"];case"BREAK_BREAKFAST":return["BREAK_BREAKFAST_END"];case"BREAK_LUNCH":return["BREAK_LUNCH_END"];case"CLOCK_OUT":return["CLOCK_IN"];default:return["CLOCK_IN"];}}
+function uSt(uid){var t=ue(uid,tdy()),l=t[t.length-1];if(!l)return{label:"Ausente",cls:"badge-red"};if(l.type==="CLOCK_IN"||l.type==="BREAK_BREAKFAST_END"||l.type==="BREAK_LUNCH_END")return{label:"Trabajando",cls:"badge-green"};if(l.type==="BREAK_BREAKFAST")return{label:"Desayuno",cls:"badge-amber"};if(l.type==="BREAK_LUNCH")return{label:"Almuerzo",cls:"badge-lunch"};return{label:"Ausente",cls:"badge-red"};}
+// ══════════════════════════════════════════════════════════════════
+function doLogin(e){S.user=e;S.view="clock";addA("Login: "+e.name,e.id);ren();startNotifCheck();}
+function doLogout(){if(S.user)addA("Logout: "+S.user.name,S.user.id);S.user=null;S.view="clock";S.profileId=null;stopNotifCheck();ren();}
+// ── NOTIFICATION SYSTEM ──────────────────────────────────────────
+var notifI=null;
+// ── WEB PUSH NOTIFICATIONS ───────────────────────────────────────
+var _desktopNotifGranted=false;
+var _exitWarningFired={}; // key: userId+date → true when fired today
+function requestDesktopNotifPermission(){
+if(!("Notification" in window))return;
+if(Notification.permission==="granted"){_desktopNotifGranted=true;return;}
+if(Notification.permission!=="denied"){
+Notification.requestPermission().then(function(p){
+_desktopNotifGranted=(p==="granted");
+if(_desktopNotifGranted)showDesktopNotif("AFEDES Fichaje","✅ Notificaciones activadas. Te avisaremos antes de la hora de salida.",null,false);
+});
+}
+}
+function showDesktopNotif(title,body,tag,requireInteraction){
+if(!_desktopNotifGranted||Notification.permission!=="granted")return;
+var opts={body:body,icon:"https://www.afedes.org/wp-content/uploads/2026/05/logo_afedes_png_naranja.png",badge:"https://www.afedes.org/wp-content/uploads/2026/05/logo_afedes_png_naranja.png",lang:"es"};
+if(tag)opts.tag=tag;
+if(requireInteraction)opts.requireInteraction=true;
+var n=new Notification(title,opts);
+n.onclick=function(){window.focus();n.close();};
+// Auto-close after 8 seconds unless requireInteraction
+if(!requireInteraction)setTimeout(function(){n.close();},8000);
+}
+function checkExitWarning(){
+if(!S.user||!S.notifCfg.enabled)return;
+var u=S.user,today=tdy(),now=Date.now();
+var fireKey=u.id+today;
+if(_exitWarningFired[fireKey])return;
+var te=ue(u.id,today);
+var hasClockOut=te.some(function(e){return e.type==="CLOCK_OUT";});
+if(hasClockOut)return;
+var lastEntry=te.length?te[te.length-1]:null;
+if(!lastEntry||lastEntry.type==="CLOCK_OUT")return;
+var isActive=lastEntry.type==="CLOCK_IN"||lastEntry.type==="BREAK_BREAKFAST_END"||lastEntry.type==="BREAK_LUNCH_END";
+if(!isActive)return;
+var rawEnd=getSchedEnd(u.id,today);
+if(!rawEnd||rawEnd==="00:00")return;
+var ep=rawEnd.split(":");
+var endMs=new Date();endMs.setHours(parseInt(ep[0]),parseInt(ep[1]),0,0);
+var warnMs=endMs.getTime()-10*60000; // 10 min before
+var nowMs=Date.now();
+// Fire if we are within the warning window (between warnMs and endMs)
+if(nowMs>=warnMs&&nowMs<endMs.getTime()){
+_exitWarningFired[fireKey]=true;
+showDesktopNotif(
+"⏰ Recuerda fichar la salida",
+"Tu jornada termina a las "+rawEnd+". Tienes 10 minutos para registrar la salida.",
+"exit-warning-"+today,
+true
+);
+// Also show a subtle in-app toast
+toast("⏰ Recuerda fichar la salida — tu jornada termina a las "+rawEnd);
+}
+}
+// ─────────────────────────────────────────────────────────────────
+function startNotifCheck(){
+stopNotifCheck();
+requestDesktopNotifPermission();
+// Check every minute for both alerts and exit warning
+notifI=setInterval(function(){checkNotifs();checkExitWarning();},60000);
+setTimeout(function(){checkNotifs();checkExitWarning();},1500);
+}
+function stopNotifCheck(){clearInterval(notifI);notifI=null;}
+// Detect what THIS user forgot today, based on their assigned schedule
+function getMyAlerts(){
+if(!S.user||!S.notifCfg.enabled)return null;
+var u=S.user,today=tdy(),now=Date.now();
+var sc=gsc(u.id);
+if(!sc||!sc.lun)return null;
+var todayDow=["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()];
+var daySchedule=sc[todayDow];
+if(!daySchedule||!daySchedule.morningStart)return null;
+var dismissKey=u.id+today;
+if(S.notifDismissed.indexOf(dismissKey)>=0)return null;
+var te=ue(u.id,today);
+var hasClockIn=te.some(function(e){return e.type==="CLOCK_IN";});
+var hasClockOut=te.some(function(e){return e.type==="CLOCK_OUT";});
+// Last meaningful action (ignore breaks mid-session)
+var lastEntry=te.length?te[te.length-1]:null;
+var thresh=S.notifCfg.thresholdMin*60000;
+// --- Caso 1: Olvidó fichar ENTRADA ---
+var schedStart=daySchedule.morningStart||"08:00";
+var sp=schedStart.split(":");
+var schedStartMs=new Date();schedStartMs.setHours(parseInt(sp[0]),parseInt(sp[1]),0,0);
+if(!hasClockIn&&now>schedStartMs.getTime()+thresh){
+return{type:"missing_entry",msg:"Olvidaste fichar la entrada",detail:"Tu horario de entrada era las "+schedStart+". Ficha en cuanto puedas.",icon:"ti-login-2",color:"var(--danger)"};
+}
+// --- Caso 2: Olvidó fichar SALIDA ---
+// Solo si: hay entrada, NO hay salida, y el ÚLTIMO fichaje es CLOCK_IN (no ya descanso/salida posterior)
+if(hasClockIn&&!hasClockOut&&lastEntry&&lastEntry.type==="CLOCK_IN"){
+// Obtener hora de salida del horario — validar que sea una hora real (no vacía ni "00:00")
+var rawEnd=daySchedule.afternoonEnd||daySchedule.morningEnd||"";
+// Si el campo está vacío o es "00:00" usamos un valor seguro de 20:00 para evitar falsos positivos
+var schedEnd=(rawEnd&&rawEnd!=="00:00")?rawEnd:"20:00";
+var ep=schedEnd.split(":");
+var schedEndMs=new Date();schedEndMs.setHours(parseInt(ep[0]),parseInt(ep[1]),0,0);
+// Solo alertar si la hora de salida ya pasó + margen, Y además llevan más de 30 min desde la entrada
+var elapsed=now-new Date(lastEntry.serverTime).getTime();
+if(now>schedEndMs.getTime()+thresh&&elapsed>1800000){
+var hrs=Math.floor(elapsed/3600000),mins=Math.floor((elapsed%3600000)/60000);
+var label=hrs>0?hrs+"h "+mins+"m":mins+"m";
+return{type:"missing_exit",msg:"Olvidaste fichar la salida",detail:"Llevas "+label+" desde la última entrada. Tu horario de salida era las "+schedEnd+".",icon:"ti-logout-2",color:"var(--warn)"};
+}
+}
+return null;
+}
+function getAdminAlerts(){
+if(!S.notifCfg.enabled)return[];
+var thresh=S.notifCfg.thresholdMin*60000;
+var now=Date.now(),today=tdy(),results=[];
+var todayDow=["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()];
+EMP.forEach(function(emp){
+if(S.notifDismissed.indexOf(emp.id+today)>=0)return;
+var te=ue(emp.id,today);
+var sc=gsc(emp.id);var dayData=schedToBlocks(sc,todayDow);
+if(!dayData||dayData.noWork)return;
+var firstWork=dayData.blocks&&dayData.blocks.find(function(b){return b.type==="work";});
+if(!firstWork||!firstWork.start)return;
+var hasClockIn=te.some(function(e){return e.type==="CLOCK_IN";});
+var hasClockOut=te.some(function(e){return e.type==="CLOCK_OUT";});
+var sp2=firstWork.start.split(":");
+var schedStartMs2=new Date();schedStartMs2.setHours(parseInt(sp2[0]),parseInt(sp2[1]),0,0);
+if(!hasClockIn&&now>schedStartMs2.getTime()+thresh){
+var e2=ge(emp.id);results.push({id:emp.id,name:e2.name,dept:e2.dept,type:"missing_entry",label:"Sin fichar entrada"});return;
+}
+if(hasClockIn&&!hasClockOut){
+var last2=te[te.length-1];
+if(last2&&last2.type==="CLOCK_IN"){
+var schedEnd2=getSchedEnd(emp.id,today)||"20:00";var ep2=schedEnd2.split(":");
+var schedEndMs2=new Date();schedEndMs2.setHours(parseInt(ep2[0]),parseInt(ep2[1]),0,0);
+var elapsed2=now-new Date(last2.serverTime).getTime();
+if(now>schedEndMs2.getTime()+thresh&&elapsed2>1800000){
+var hrs2=Math.floor(elapsed2/3600000),mins2=Math.floor((elapsed2%3600000)/60000);
+var e3=ge(emp.id);results.push({id:emp.id,name:e3.name,dept:e3.dept,type:"missing_exit",label:(hrs2>0?hrs2+"h "+mins2+"m":mins2+"m")+" sin fichar salida"});
+}
+}
+}
+});
+return results;
+}
+function checkNotifs(){
+if(!S.user)return;
+var isAdmin=S.user.role==="admin"||S.user.role==="supervisor";
+var hasAlert=isAdmin?getAdminAlerts().length>0:!!getMyAlerts();
+if(hasAlert&&!S.notifModal){S.notifModal=true;ren();}
+}
+function dismissNotif(empId){
+var today=tdy();
+if(S.notifDismissed.indexOf(empId+today)<0)S.notifDismissed.push(empId+today);
+var isAdmin=S.user.role==="admin"||S.user.role==="supervisor";
+var remaining=isAdmin?getAdminAlerts():getMyAlerts();
+if(!remaining||!remaining.length)S.notifModal=false;
+ren();
+}
+function dismissAllNotifs(){
+var today=tdy();
+// Dismiss own alert
+if(S.notifDismissed.indexOf(S.user.id+today)<0)S.notifDismissed.push(S.user.id+today);
+// If admin, dismiss all workers too
+if(S.user.role==="admin"||S.user.role==="supervisor"){
+EMP.forEach(function(emp){if(S.notifDismissed.indexOf(emp.id+today)<0)S.notifDismissed.push(emp.id+today);});
+}
+S.notifModal=false;ren();
+}
+function openNotifModal(){S.notifModal=true;ren();}
+function renderNotifModal(){
+var u=S.user;
+var isAdmin=u.role==="admin"||u.role==="supervisor";
+if(isAdmin){
+// Admin view: list of all workers with issues
+var alerts=getAdminAlerts();
+if(!alerts.length)return"";
+return'<div class="notif-overlay" onclick="if(event.target===this)dismissAllNotifs()"><div class="notif-modal"><div class="notif-header"><i class="ti ti-bell-ringing"></i><div class="notif-header-text"><h3>Recordatorio de fichaje</h3><p>'+alerts.length+' trabajador'+(alerts.length>1?'es han':'ha')+' olvidado fichar</p></div></div><div class="notif-body">'+alerts.map(function(m){var ini=m.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);var ic=m.type==="missing_entry"?"ti-login-2":"ti-logout-2";var bc=m.type==="missing_entry"?"var(--danger-light)":"var(--warn-light)";var tc=m.type==="missing_entry"?"var(--danger-text)":"var(--warn-text)";return'<div class="notif-emp-row"><div class="avatar av-employee" style="width:32px;height:32px;font-size:11px;flex-shrink:0">'+ini+'</div><div class="notif-emp-name">'+esc(m.name)+'<div style="font-size:11px;color:var(--text3)">'+esc(m.dept)+'</div></div><div class="notif-emp-since" style="background:'+bc+';color:'+tc+'"><i class="ti '+ic+'" style="font-size:11px"></i> '+esc(m.label)+'</div><button onclick="dismissNotif(\''+m.id+'\')" style="padding:4px 8px;border-radius:6px;background:var(--bg2);font-size:11px;flex-shrink:0;margin-left:6px"><i class="ti ti-x"></i></button></div>';}).join("")+'</div><div class="notif-footer"><button class="btn-sm btn-outline" onclick="dismissAllNotifs()">Descartar todo</button><button class="btn-sm btn-primary" onclick="S.notifModal=false;setV(\'admin\')"><i class="ti ti-settings"></i>Ir al panel</button></div></div></div>';
+}else{
+// Worker view: personal alert only
+var alert=getMyAlerts();
+if(!alert)return"";
+var headerBg=alert.type==="missing_entry"?"background:var(--danger)":"background:var(--warn);color:var(--text)";
+return'<div class="notif-overlay" onclick="if(event.target===this)dismissAllNotifs()"><div class="notif-modal"><div class="notif-header" style="'+headerBg+'"><i class="ti '+alert.icon+'"></i><div class="notif-header-text"><h3>'+esc(alert.msg)+'</h3><p>'+esc(alert.detail)+'</p></div></div><div class="notif-footer" style="padding:16px 20px;justify-content:space-between"><button class="btn-sm btn-outline" onclick="dismissAllNotifs()">Descartar</button><button class="btn-sm btn-primary" onclick="S.notifModal=false;setV(\'clock\')"><i class="ti ti-clock-hour-4"></i>Ir a fichar</button></div></div></div>';
+}
+}
+// ─────────────────────────────────────────────────────────────────
+function addA(action,uid,h2){S.audit.push({id:gid(),userId:uid,action:action,hash:h2||hsh({action:action,time:Date.now()}),ip:_cachedIP||"—",time:new Date().toISOString()});sv();}
+function toast(msg){S.toast=msg;ren();setTimeout(function(){S.toast=null;ren();},3000);}
+function setV(v){S.view=v;S.profileId=null;ren();}
+function openP(id){S.profileId=id;S.view="profile";ren();}
+// Docs
+function gDocs(eid,cat){return(S.docs[eid]&&S.docs[eid][cat])||[];}
+function upDoc(eid,cat){
+var inp=document.createElement("input");inp.type="file";inp.multiple=true;inp.accept=".pdf,.jpg,.jpeg,.png,.doc,.docx";
+inp.onchange=function(){
+Array.from(inp.files).forEach(function(f){
+var reader=new FileReader();
+reader.onload=function(){
+if(!S.docs[eid])S.docs[eid]={};
+if(!S.docs[eid][cat])S.docs[eid][cat]=[];
+S.docs[eid][cat].push({id:gid(),name:f.name,size:f.size,type:f.type,data:reader.result,date:new Date().toISOString()});
+sv();addA("Doc subido: "+f.name+" ("+cat+")",S.user.id);toast("Documento subido: "+f.name);ren();
+};reader.readAsDataURL(f);
+});
+};inp.click();
+}
+function viewDoc(eid,cat,did){var d=gDocs(eid,cat).find(function(x){return x.id===did;});if(d){var w=window.open();w.document.write("<html><head><title>"+esc(d.name)+"</title></head><body style='margin:0'>");if(d.type.startsWith("image"))w.document.write("<img src='"+d.data+"' style='max-width:100%'>");else w.document.write("<iframe src='"+d.data+"' style='width:100%;height:100vh;border:none'></iframe>");w.document.write("</body></html>");}}
+function delDoc(eid,cat,did){if(!confirm("¿Eliminar documento?"))return;S.docs[eid][cat]=S.docs[eid][cat].filter(function(x){return x.id!==did;});sv();addA("Doc eliminado ("+cat+")",S.user.id);toast("Documento eliminado");ren();}
+// Profile photo
+function getPhoto(eid){return(S.hrE[eid]&&S.hrE[eid]._photo)||null;}
+function upPhoto(eid){
+var inp=document.createElement("input");inp.type="file";inp.accept="image/jpeg,image/png,image/webp,image/gif";
+inp.onchange=function(){
+var f=inp.files[0];if(!f)return;
+var reader=new FileReader();
+reader.onload=function(){
+if(!S.hrE[eid])S.hrE[eid]={};
+S.hrE[eid]._photo=reader.result;
+sv();addA("Foto de perfil actualizada: "+ge(eid).name,S.user.id);toast("Foto actualizada");ren();
+};reader.readAsDataURL(f);
+};inp.click();
+}
+function delPhoto(eid){if(!confirm("¿Eliminar foto de perfil?"))return;if(S.hrE[eid])delete S.hrE[eid]._photo;sv();addA("Foto de perfil eliminada: "+ge(eid).name,S.user.id);toast("Foto eliminada");ren();}
+function avatarHtml(e,size,cls){
+var photo=getPhoto(e.id);
+var px=size==="lg"?80:34,fs=size==="lg"?22:12;
+var ini=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+if(photo)return'<div style="position:relative;flex-shrink:0"><img src="'+photo+'" style="width:'+px+'px;height:'+px+'px;border-radius:50%;object-fit:cover;border:2px solid var(--card-border)"></div>';
+return'<div class="avatar '+(size==="lg"?"avatar-lg ":"")+cls+'" style="width:'+px+'px;height:'+px+'px;font-size:'+fs+'px">'+ini+'</div>';
+}
+function dSlot(eid,cat,label){
+var files=gDocs(eid,cat),isA=S.user.role==="admin"||S.user.role==="supervisor";
+var h='<div class="doc-slot"><div class="doc-slot-header"><div class="doc-slot-info"><i class="ti ti-file-text"></i><div><div class="doc-slot-name">'+esc(label)+'</div><div class="doc-slot-meta">'+files.length+' archivo'+(files.length!==1?'s':'')+'</div></div></div><div class="doc-slot-actions">';
+if(isA)h+='<button class="doc-btn-upload" onclick="upDoc(\''+eid+"','"+cat+"')\"><i class=\"ti ti-upload\"></i>Subir</button>";
+h+='</div></div>';
+if(files.length){h+='<div class="doc-file-list">';files.forEach(function(f){h+='<div class="doc-file-item"><div style="display:flex;align-items:center;gap:6px"><i class="ti '+(f.type.startsWith("image")?"ti-photo":"ti-file-text")+'" style="color:var(--accent);font-size:16px;margin-right:4px"></i><span>'+esc(f.name)+'</span><span style="color:var(--text3);font-size:10px">'+fd(f.date)+'</span></div><div style="display:flex;gap:4px"><button class="doc-btn-view" onclick="viewDoc(\''+eid+"','"+cat+"','"+f.id+"')\"><i class=\"ti ti-eye\"></i></button>";if(isA)h+='<button class="doc-btn-del" onclick="delDoc(\''+eid+"','"+cat+"','"+f.id+"')\"><i class=\"ti ti-trash\"></i></button>";h+='</div></div>';});h+='</div>';}
+h+='</div>';return h;
+}
+var $=function(id){return document.getElementById(id);};
+function ren(){
+var a=document.getElementById("app");
+a.classList.toggle("wide",!!S.user&&S.view==="admin");
+if(!S.user){rLogin(a);return;}
+var h=rNav();
+if(S.view==="clock")h+=rClock();
+else if(S.view==="mipanel")h+=rMiPanel();
+else if(S.view==="admin")h+=rAdmin();
+else if(S.view==="profile")h+=rProf();
+if(S.toast)h+='<div class="toast"><i class="ti ti-check"></i>'+esc(S.toast)+'</div>';
+if(S.notifModal)h+=renderNotifModal();
+if(S.vacModal)h+=renderVacModal();
+a.innerHTML=h;startClk();
+}
+function rLogin(a){
+a.innerHTML='<div style="padding:40px 0 20px"><div style="text-align:center;margin-bottom:32px"><img src="'+LOGO_ORANGE+'" alt="AFEDES" class="login-logo"><p style="font-size:14px;color:var(--text2)">Registro horario digital</p></div><div class="card"><div style="margin-bottom:14px"><label style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px">Email</label><input type="email" id="le" placeholder="tu@afedes.org"></div><div style="margin-bottom:14px"><label style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px">PIN (4 últimos dígitos DNI)</label><input type="password" id="lp" placeholder="••••" maxlength="4" inputmode="numeric"></div><div id="lerr" style="display:none;font-size:13px;color:var(--danger-text);margin-bottom:12px"></div><button class="btn btn-primary" onclick="hLogin()"><i class="ti ti-login-2"></i>Iniciar sesión</button></div><div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text3)"><i class="ti ti-info-circle" style="font-size:13px"></i> ¿Olvidaste tu PIN? Tu PIN son los <strong>4 últimos dígitos de tu DNI</strong>.<br>Si lo has cambiado y no lo recuerdas, contacta con <strong>Recursos Humanos</strong> para que te lo restablezcan.</div></div>';
+$("lp").addEventListener("keydown",function(e){if(e.key==="Enter")hLogin();});
+$("le").addEventListener("keydown",function(e){if(e.key==="Enter")$("lp").focus();});
+}
+function hLogin(){var email=($("le")?$("le").value:"").trim().toLowerCase(),pin=($("lp")?$("lp").value:"").trim();var base=EMP.find(function(e){return e.email===email;});if(base){var emp=ge(base.id);if(emp&&emp.pin===pin){doLogin(emp);return;}}var er=$("lerr");if(er){er.style.display="block";er.innerHTML='<i class="ti ti-alert-circle"></i> Email o PIN incorrecto';}}
+function rNav(){
+var u=S.user;
+var items=[{k:"clock",icon:"ti-clock-hour-4",l:"Fichar"},{k:"mipanel",icon:"ti-layout-dashboard",l:"Mi panel"},{k:"profile",icon:"ti-user",l:"Mi ficha"}];
+if(u.role==="admin"||u.role==="supervisor")items.push({k:"admin",icon:"ti-settings",l:"Admin"});
+var missing=(u.role==="admin"||u.role==="supervisor")?getAdminAlerts():(getMyAlerts()?[1]:[]);
+var bellBtn="";
+if(u.role==="admin"||u.role==="supervisor"){
+bellBtn='<button class="nav-btn" onclick="openNotifModal()" title="Recordatorios de fichaje" style="position:relative">'+(missing.length?'<span style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid var(--bg)"></span>':'')+'<i class="ti ti-bell"></i></button>';
+}
+return'<div class="nav-bar"><div class="nav-user" onclick="openP(\''+u.id+'\')"><img src="'+LOGO_ORANGE+'" class="nav-logo" alt="AFEDES"><div style="margin-left:6px"><div style="font-size:13px;font-weight:500">'+esc(u.name)+'</div><div style="font-size:11px;color:var(--text2)">'+esc(u.dept)+'</div></div></div><div class="nav-actions">'+items.map(function(i){return'<button class="nav-btn '+(S.view===i.k?"active":"")+'" onclick="'+(i.k==="profile"?"openP('"+u.id+"')":"setV('"+i.k+"')")+'"><i class="ti '+i.icon+'"></i><span>'+i.l+'</span></button>';}).join("")+bellBtn+'<button class="nav-btn" onclick="doLogout()" title="Salir"><i class="ti ti-logout-2"></i></button></div></div>';
+}
+function rClock(){
+var u=S.user,te=ue(u.id,tdy()),hrs=compH(te),acts=nxAct(u.id);
+var tc=chkTol(u.id),th="";
+if(tc){if(tc.status==="late")th='<div style="margin-bottom:12px;padding:10px 14px;border-radius:var(--radius);background:var(--danger-light);color:var(--danger-text);font-size:13px;display:flex;align-items:center;gap:8px"><i class="ti ti-alert-triangle"></i>Entrada con retraso de '+tc.min+' min</div>';else if(tc.status==="early")th='<div style="margin-bottom:12px;padding:10px 14px;border-radius:var(--radius);background:var(--blue-light);color:var(--blue-text);font-size:13px;display:flex;align-items:center;gap:8px"><i class="ti ti-info-circle"></i>Entrada anticipada '+tc.min+' min</div>';}
+// Scheduled exit time indicator
+var sc3=gsc(u.id);
+var todayDow3=["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()];
+var daySchedule3=sc3&&sc3[todayDow3];
+var exitHtml="";
+if(daySchedule3&&daySchedule3.morningStart){
+var rawEnd3=daySchedule3.afternoonEnd||daySchedule3.morningEnd||"";
+if(rawEnd3&&rawEnd3!=="00:00"){
+var ep3=rawEnd3.split(":");
+var endMs3=new Date();endMs3.setHours(parseInt(ep3[0]),parseInt(ep3[1]),0,0);
+var warnMs3=endMs3.getTime()-10*60000;
+var nowMs3=Date.now();
+var minsLeft=Math.round((endMs3.getTime()-nowMs3)/60000);
+var inWarnWindow=nowMs3>=warnMs3&&nowMs3<endMs3.getTime();
+if(minsLeft>0&&minsLeft<=60){
+var warnColor=inWarnWindow?"var(--warn)":"var(--accent)";
+var warnBg=inWarnWindow?"var(--warn-light)":"var(--accent-light)";
+var warnTxt=inWarnWindow?"var(--warn-text)":"var(--accent-text)";
+exitHtml='<div style="margin-bottom:12px;padding:10px 14px;border-radius:var(--radius);background:'+warnBg+';color:'+warnTxt+';font-size:13px;display:flex;align-items:center;gap:8px"><i class="ti '+(inWarnWindow?"ti-clock-exclamation":"ti-clock-hour-4")+'"></i>'+(inWarnWindow?'<strong>Quedan '+minsLeft+' min para fichar la salida ('+rawEnd3+')</strong>':'Tu jornada termina a las <strong>'+rawEnd3+'</strong> (en '+minsLeft+' min)')+'</div>';
+}
+}
+}
+// Desktop notification permission banner
+var notifBanner="";
+if("Notification" in window&&Notification.permission==="default"){
+notifBanner='<div style="margin-bottom:12px;padding:10px 14px;border-radius:var(--radius);background:var(--blue-light);color:var(--blue-text);font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:8px"><i class="ti ti-bell"></i>Activa las notificaciones para recibir avisos antes de tu hora de salida</div><button onclick="requestDesktopNotifPermission();this.closest(\'div[style]\').remove()" style="padding:5px 12px;border-radius:6px;background:var(--blue-text);color:#fff;font-size:12px;font-weight:500;white-space:nowrap">Activar</button></div>';
+}
+// Missed exit banner — days without CLOCK_OUT
+var missedDays=getMissedExitDays(u.id);
+var missedBanner="";
+if(missedDays.length){
+missedBanner='<div style="margin-bottom:12px;padding:12px 14px;border-radius:var(--radius);background:var(--warn-light);border:1px solid #F59E0B;font-size:13px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600;color:var(--warn-text)"><i class="ti ti-alert-triangle"></i>Tienes '+missedDays.length+' día'+(missedDays.length>1?'s':'')+' sin fichar la salida</div>';
+missedDays.forEach(function(d){
+var isSelected=S._fixDate===d;
+var dayEntries=ue(u.id,d);
+var ci=dayEntries.find(function(e){return e.type==="CLOCK_IN";});
+var ciStr=ci?ft(ci.serverTime):"—";
+missedBanner+='<div style="border-top:1px solid rgba(180,120,0,.2);padding:8px 0">';
+missedBanner+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><span style="color:var(--warn-text);font-weight:500"><i class="ti ti-calendar-x" style="font-size:12px"></i> '+fday(d)+'</span><span style="font-size:11px;color:var(--text3);margin-left:8px">Entrada: '+ciStr+'</span></div>';
+if(!isSelected){missedBanner+='<button onclick="fixMissedExit(\''+d+'\')" style="padding:5px 12px;border-radius:6px;background:var(--warn-text);color:#fff;font-size:12px;font-weight:500;white-space:nowrap"><i class="ti ti-pencil" style="font-size:11px"></i> Corregir salida</button>';}
+missedBanner+='</div>';
+if(isSelected){
+// Suggest a reasonable default time: 1h after schedule end or 2h after entry
+var sc2=gsc(u.id);var dow2=["dom","lun","mar","mie","jue","vie","sab"][new Date(d).getDay()];
+var ds2=sc2&&sc2[dow2];var suggestedTime=ds2&&ds2.afternoonEnd&&ds2.afternoonEnd!=="00:00"?ds2.afternoonEnd:ds2&&ds2.morningEnd?ds2.morningEnd:"17:00";
+missedBanner+='<div style="margin-top:10px;padding:12px;background:#fff;border-radius:var(--radius);border:1px solid #F59E0B">';
+missedBanner+='<div style="font-size:12px;font-weight:600;color:var(--warn-text);margin-bottom:10px"><i class="ti ti-clock-edit"></i> Introduce tu hora real de salida del '+fday(d)+'</div>';
+missedBanner+='<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">';
+missedBanner+='<div style="flex:0 0 auto"><label style="display:block;font-size:11px;color:var(--text2);margin-bottom:4px">Hora de salida</label><input type="time" id="fix-exit-time" value="'+suggestedTime+'" style="padding:8px 10px;font-size:14px;font-weight:600;border:2px solid #F59E0B;border-radius:8px;width:130px"></div>';
+missedBanner+='<div style="flex:1;min-width:160px"><label style="display:block;font-size:11px;color:var(--text2);margin-bottom:4px">Motivo (opcional)</label><input type="text" id="fix-exit-obs" placeholder="Reunión fuera, olvido..." style="padding:8px 10px;font-size:13px;border:1px solid var(--card-border);border-radius:8px"></div>';
+missedBanner+='</div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="submitFixedExit()" style="padding:8px 16px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:600"><i class="ti ti-check"></i> Confirmar corrección</button><button onclick="cancelFixedExit()" style="padding:8px 12px;border-radius:8px;background:var(--bg2);color:var(--text2);font-size:13px">Cancelar</button></div>';
+missedBanner+='</div>';
+}
+missedBanner+='</div>';
+});
+missedBanner+='</div>';
+}
+var btns=acts.map(function(t){var c=TY[t];return'<button class="btn '+c.btn+'" onclick="doEntry(\''+t+'\')"><i class="ti '+c.icon+'"></i>'+c.label+'</button>';}).join("");
+return'<div class="fade-in">'+notifBanner+missedBanner+'<div class="clock-display"><div class="clock-time" id="lclk">'+ft(new Date())+'</div><div class="clock-date">'+new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</div></div>'+th+exitHtml+'<div class="metric-grid"><div class="metric"><div class="metric-label"><i class="ti ti-clock" style="font-size:14px;color:var(--accent)"></i>Neto</div><div class="metric-value" id="live-net" style="color:var(--accent)">'+fdur(hrs.net)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-coffee" style="font-size:14px;color:var(--warn)"></i>Desayuno</div><div class="metric-value" id="live-brk">'+fdur(hrs.brk)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-salad" style="font-size:14px;color:#7C3AED"></i>Almuerzo</div><div class="metric-value" id="live-lch">'+fdur(hrs.lch)+'</div></div></div><div class="card"><label style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px">Observaciones</label><textarea id="obs" rows="2" placeholder="Teletrabajo, visita cliente..." style="resize:vertical;margin-bottom:4px"></textarea><div class="action-grid '+(acts.length>1?"cols-2":"")+'">'+btns+'</div></div>'+(te.length?'<div class="card" style="padding:16px 20px"><div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px">Hoy — '+te.length+' registros</div>'+te.map(function(e){return'<div class="entry-row"><span class="badge '+TY[e.type].badge+'"><i class="ti '+TY[e.type].icon+'" style="font-size:13px"></i>'+TY[e.type].label+'</span><span class="mono">'+ft(e.serverTime)+'</span></div>';}).join("")+'</div>':"")+'</div>';
+}
+var clkI;
+function startClk(){
+clearInterval(clkI);
+clkI=setInterval(function(){
+// Update clock
+var el=$("lclk");if(el)el.textContent=ft(new Date());
+// Update live counters only on fichar view
+if(S.user&&S.view==="clock"){
+var te2=ue(S.user.id,tdy());
+var hrs2=compH(te2);
+var n=$("live-net");var b=$("live-brk");var l=$("live-lch");
+if(n)n.textContent=fdur(hrs2.net);
+if(b)b.textContent=fdur(hrs2.brk);
+if(l)l.textContent=fdur(hrs2.lch);
+}
+},1000);
+}
+function rMiPanel(){
+var u=S.user;
+if(!S.empMon){var n=new Date();S.empMon=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");}
+if(!S.empTab)S.empTab="calendar";
+var h='<div class="fade-in">';
+h+='<div class="tab-bar"><button class="tab-btn '+(S.empTab==="calendar"?"active":"")+'" onclick="S.empTab=\'calendar\';ren()"><i class="ti ti-calendar"></i>Calendario</button><button class="tab-btn '+(S.empTab==="balance"?"active":"")+'" onclick="S.empTab=\'balance\';ren()"><i class="ti ti-scale"></i>Mi balance</button><button class="tab-btn '+(S.empTab==="schedule"?"active":"")+'" onclick="S.empTab=\'schedule\';ren()"><i class="ti ti-clock-hour-4"></i>Horario</button></div>';
+h+=(S.empTab==="calendar"?rEmpCal(u):S.empTab==="balance"?rEmpBalance(u):rEmpSchedule(u));
+h+='</div>';
+return h;
+}
+// ── BALANCE DE HORAS DEL EMPLEADO ────────────────────────────────
+function rEmpBalance(u){
+var ym=S.empMon;
+var bal=getHourBalance(u.id,ym);
+var MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var p=ym.split("-"),mLabel=MN[parseInt(p[1])-1]+" "+p[0];
+// Month nav
+var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><button onclick="empChgMon(-1)" style="background:var(--bg2);padding:6px 10px;border-radius:6px"><i class="ti ti-chevron-left"></i></button><h3 style="font-size:15px;font-weight:600">'+mLabel+'</h3><button onclick="empChgMon(1)" style="background:var(--bg2);padding:6px 10px;border-radius:6px"><i class="ti ti-chevron-right"></i></button></div>';
+// Balance card
+var balColor=bal.positive?"var(--green-text)":"var(--danger-text)";
+var balBg=bal.positive?"var(--green-light)":"var(--danger-light)";
+h+='<div style="padding:20px;border-radius:var(--radius-lg);background:'+balBg+';margin-bottom:16px;text-align:center"><div style="font-size:13px;color:'+balColor+';font-weight:500;margin-bottom:4px">Balance mensual</div><div style="font-size:38px;font-weight:700;color:'+balColor+';letter-spacing:-.02em">'+bal.balanceStr+'</div><div style="font-size:12px;color:'+balColor+';opacity:.8;margin-top:4px">'+(bal.positive?"Exceso de horas este mes":"Déficit de horas este mes")+'</div></div>';
+// Metrics
+h+='<div class="metric-grid" style="margin-bottom:16px"><div class="metric"><div class="metric-label"><i class="ti ti-target" style="font-size:14px;color:var(--text2)"></i>Esperadas</div><div class="metric-value">'+minsToTime(bal.expected)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-clock" style="font-size:14px;color:var(--accent)"></i>Realizadas</div><div class="metric-value" style="color:var(--accent)">'+minsToTime(bal.actual)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-flame" style="font-size:14px;color:var(--danger)"></i>Extra</div><div class="metric-value" style="color:var(--danger)">'+minsToTime(Math.max(0,bal.balance))+'</div></div></div>';
+// Incidents
+if(bal.incidents&&bal.incidents.length){
+h+='<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--warn-text)"><i class="ti ti-alert-triangle"></i> Incidencias este mes</div>';
+bal.incidents.forEach(function(inc){
+var ic=inc.status==="absent"?"ti-calendar-x":"ti-clock-minus";
+var bg=inc.status==="absent"?"var(--danger-light)":"var(--warn-light)";
+var tc=inc.status==="absent"?"var(--danger-text)":"var(--warn-text)";
+h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bg2);font-size:12px"><div style="display:flex;align-items:center;gap:6px"><span style="background:'+bg+';color:'+tc+';padding:2px 8px;border-radius:20px;font-size:11px"><i class="ti '+ic+'" style="font-size:10px"></i> '+(inc.status==="absent"?"Ausencia":"Déficit")+'</span><span style="color:var(--text2)">'+fday(inc.date)+'</span></div><span style="color:'+tc+';font-weight:500">'+inc.diffStr+'</span></div>';
+});
+h+='</div>';
+}else{
+h+='<div style="text-align:center;padding:16px;font-size:13px;color:var(--green-text)"><i class="ti ti-circle-check" style="font-size:24px;display:block;margin-bottom:4px"></i>Sin incidencias este mes</div>';
+}
+return h;
+}
+// ── PESTAÑA CALENDARIO DEL EMPLEADO ──────────────────────────────
+function rEmpCal(u){
+var ym=S.empMon,p=ym.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);
+var MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var first=new Date(y,m-1,1),sDow=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate();
+var me=ue(u.id).filter(function(x){return x.serverTime.startsWith(ym);});
+var dayMap={};me.forEach(function(x){var d=parseInt(x.serverTime.slice(8,10));if(!dayMap[d])dayMap[d]=[];dayMap[d].push(x);});
+var td=new Date(),isTM=td.getFullYear()===y&&td.getMonth()===m-1,tNum=isTM?td.getDate():-1;
+// Monthly totals
+var mNet=0,mExtra=0,mDays=0;
+Object.keys(dayMap).forEach(function(d){var h2=compH(dayMap[d]);mNet+=h2.net;mExtra+=h2.extra;mDays++;});
+// Build calendar cells
+var cells='<div class="cal-header">Lun</div><div class="cal-header">Mar</div><div class="cal-header">Mié</div><div class="cal-header">Jue</div><div class="cal-header">Vie</div><div class="cal-header">Sáb</div><div class="cal-header">Dom</div>';
+var pDays=new Date(y,m-1,0).getDate();
+for(var i=sDow-1;i>=0;i--)cells+='<div class="cal-day other-month"><div class="cal-day-num">'+(pDays-i)+'</div></div>';
+for(var d=1;d<=dim;d++){
+var ds2=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+var de=dayMap[d]||[];var hrs2=de.length?compH(de):null;var has=de.length>0;
+var sc2=gsc(u.id);var tl2=gtol(u.id);var isLate=false;var hlday=isHoliday(ds2);var hlname=hlday?getHolidayName(ds2):"";
+if(has&&sc2&&sc2.start&&tl2>0){var ci2=de.find(function(e){return e.type==="CLOCK_IN";});if(ci2){var ct2=new Date(ci2.serverTime);var dwN=["dom","lun","mar","mie","jue","vie","sab"];var dwK=dwN[new Date(y,m-1,d).getDay()];var sDay=sc2[dwK]||{};var sStart=(sDay.morningStart||sc2.start||"08:00").split(":");var sdt=new Date(ct2);sdt.setHours(parseInt(sStart[0]),parseInt(sStart[1]),0,0);if((ct2-sdt)/60000>tl2)isLate=true;}}
+cells+='<div class="cal-day'+(has?" has-entries":"")+(d===tNum?" today":"")+(S.empCalDay===d?" selected":"")+(isLate?" late":"")+(hlday?" holiday":"")+'" onclick="S.empCalDay='+d+';ren()" title="'+(hlday?hlname:"")+'"><div class="cal-day-num">'+d+'</div>'+(hlday?'<div class="cal-holiday-label">'+hlname+'</div>':'')+(hrs2?'<div class="cal-hours">'+fdur(hrs2.net)+'</div>':'')+'</div>';
+}
+var tc2=sDow+dim,rem=tc2%7===0?0:7-tc2%7;
+for(var i2=1;i2<=rem;i2++)cells+='<div class="cal-day other-month"><div class="cal-day-num">'+i2+'</div></div>';
+// Day detail
+var detail="";
+if(S.empCalDay&&dayMap[S.empCalDay]){
+var de2=dayMap[S.empCalDay],hrs3=compH(de2),ds=y+"-"+String(m).padStart(2,"0")+"-"+String(S.empCalDay).padStart(2,"0");
+detail='<div class="card" style="margin-top:12px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px"><span style="font-weight:600;font-size:14px">'+fday(ds)+'</span><div style="display:flex;gap:10px;font-size:13px;flex-wrap:wrap"><span style="color:var(--accent);font-weight:500">'+fdur(hrs3.net)+' neto</span><span style="color:var(--text2)">'+fdur(hrs3.brk)+' desayuno</span><span style="color:#7C3AED">'+fdur(hrs3.lch)+' almuerzo</span>'+(hrs3.extra>0?'<span style="color:var(--danger)">+'+fdur(hrs3.extra)+' extra</span>':'')+'</div></div>'+de2.map(function(e){return'<div class="entry-row"><span class="badge '+TY[e.type].badge+'"><i class="ti '+TY[e.type].icon+'" style="font-size:12px"></i>'+TY[e.type].label+'</span><span class="mono">'+ft(e.serverTime)+'</span></div>';}).join("")+'</div>';
+}
+var h='<div class="metric-grid"><div class="metric"><div class="metric-label"><i class="ti ti-calendar" style="font-size:14px;color:var(--purple)"></i>Días trabajados</div><div class="metric-value">'+mDays+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-clock" style="font-size:14px;color:var(--accent)"></i>Horas netas mes</div><div class="metric-value" style="color:var(--accent)">'+fdur(mNet)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-flame" style="font-size:14px;color:var(--danger)"></i>Horas extra mes</div><div class="metric-value" style="color:var(--danger)">'+fdur(mExtra)+'</div></div></div>';
+h+='<div class="card"><div class="cal-nav"><button onclick="empChgMon(-1)" style="background:var(--bg2)"><i class="ti ti-chevron-left"></i></button><h3>'+MN[m-1]+' '+y+'</h3><button onclick="empChgMon(1)" style="background:var(--bg2)"><i class="ti ti-chevron-right"></i></button></div><div class="cal-grid">'+cells+'</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--text2)"><span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:#FEF3C7;border:1px solid #F59E0B;flex-shrink:0"></span>Festivo</span><span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent-light);border:1px solid var(--accent);flex-shrink:0"></span>Con fichajes</span><span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--danger-light);flex-shrink:0"></span>Retraso</span></div></div>'+detail;
+return h;
+}
+function empChgMon(dir){var p=S.empMon.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);var d=new Date(y,m-1+dir,1);S.empMon=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");S.empCalDay=null;ren();}
+// ── PESTAÑA HORARIO Y FICHAJES DEL EMPLEADO ──────────────────────
+function rEmpSchedule(u){
+var sc=gsc(u.id);var dn=["lun","mar","mie","jue","vie","sab","dom"];
+var dnLabels={"lun":"Lunes","mar":"Martes","mie":"Miércoles","jue":"Jueves","vie":"Viernes","sab":"Sábado","dom":"Domingo"};
+// Horario asignado por RRHH
+var hasSchedule=sc&&sc.lun;
+var schedHtml='<div class="card" style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><i class="ti ti-calendar-time" style="font-size:20px;color:var(--accent)"></i><h3 style="font-size:15px;font-weight:600">Mi horario asignado</h3></div>';
+if(!hasSchedule){schedHtml+='<div class="empty-state" style="padding:20px"><i class="ti ti-calendar-off"></i>Aún no tienes horario asignado. Contacta con Recursos Humanos.</div>';}
+else{
+schedHtml+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">';
+schedHtml+='<thead><tr style="background:var(--accent-light)"><th style="padding:8px 10px;text-align:left;font-weight:600;color:var(--accent-text)">Día</th><th style="padding:8px 10px;text-align:center;font-weight:600;color:var(--accent-text)">Entrada mañana</th><th style="padding:8px 10px;text-align:center;font-weight:600;color:var(--accent-text)">Salida mañana</th><th style="padding:8px 10px;text-align:center;font-weight:600;color:var(--accent-text)">Entrada tarde</th><th style="padding:8px 10px;text-align:center;font-weight:600;color:var(--accent-text)">Salida tarde</th><th style="padding:8px 10px;text-align:center;font-weight:600;color:var(--accent)">Total</th></tr></thead><tbody>';
+var weekTotal=0;
+dn.forEach(function(d,i){
+var ds=sc[d]||{};
+var isWeekend=(d==="sab"||d==="dom");
+var noWork=ds.noWork||(!ds.morningStart&&isWeekend&&!sc[d]);
+if(noWork){
+schedHtml+='<tr style="background:var(--bg2);opacity:.6"><td style="padding:8px 10px;font-weight:500;color:var(--text3)">'+dnLabels[d]+'</td><td colspan="5" style="padding:8px 10px;text-align:center;font-size:12px;color:var(--text3)">— Día no laborable —</td></tr>';
+return;
+}
+function diff2(a,b){if(!a||!b||a===""||b==="")return 0;var ap=a.split(":"),bp=b.split(":");return Math.max(0,(parseInt(bp[0])-parseInt(ap[0]))*60+(parseInt(bp[1])-parseInt(ap[1])));}
+var dt=diff2(ds.morningStart,ds.morningEnd)+diff2(ds.afternoonStart,ds.afternoonEnd);weekTotal+=dt;
+function fmins(m2){if(!m2)return"—";return Math.floor(m2/60)+"h"+(m2%60?m2%60+"m":"");}
+var bg=isWeekend?"background:#F3E8FF":i%2===0?"":"background:var(--bg2)";
+schedHtml+='<tr style="'+bg+'"><td style="padding:8px 10px;font-weight:500">'+dnLabels[d]+(isWeekend?' <span style="font-size:10px;color:var(--purple-text);background:var(--purple-light);padding:1px 5px;border-radius:4px">fin de semana</span>':'')+'</td><td style="padding:8px 10px;text-align:center;font-family:var(--mono);font-size:12px">'+(ds.morningStart||"—")+'</td><td style="padding:8px 10px;text-align:center;font-family:var(--mono);font-size:12px">'+(ds.morningEnd||"—")+'</td><td style="padding:8px 10px;text-align:center;font-family:var(--mono);font-size:12px">'+(ds.afternoonStart||"—")+'</td><td style="padding:8px 10px;text-align:center;font-family:var(--mono);font-size:12px">'+(ds.afternoonEnd||"—")+'</td><td style="padding:8px 10px;text-align:center;font-weight:600;color:var(--accent)">'+fmins(dt)+'</td></tr>';
+});
+function fminsW(m3){if(!m3)return"—";return Math.floor(m3/60)+"h"+(m3%60?m3%60+"m":"");}
+schedHtml+='<tr style="background:var(--accent-light);border-top:2px solid var(--accent)"><td colspan="5" style="padding:10px;font-weight:600;color:var(--accent-text)">Total semanal</td><td style="padding:10px;text-align:center;font-size:18px;font-weight:700;color:var(--accent)">'+fminsW(weekTotal)+'</td></tr>';
+schedHtml+='</tbody></table></div>';
+}
+schedHtml+='</div>';
+// Fichajes — semana actual + mes actual con sumatorias
+var all=ue(u.id),allDays={};
+all.forEach(function(e){var d=e.serverTime.slice(0,10);if(!allDays[d])allDays[d]=[];allDays[d].push(e);});
+// Current week (Mon–Sun)
+var now2=new Date(),dow=(now2.getDay()+6)%7;
+var weekStart=new Date(now2);weekStart.setDate(now2.getDate()-dow);weekStart.setHours(0,0,0,0);
+var weekDays=[];for(var wi=0;wi<7;wi++){var wd=new Date(weekStart);wd.setDate(weekStart.getDate()+wi);weekDays.push(wd.toISOString().slice(0,10));}
+var weekEntryDays=weekDays.filter(function(d){return allDays[d];});
+var wNet=0,wExtra=0,wBrk=0,wLch=0;
+weekEntryDays.forEach(function(d){var h3=compH(allDays[d]);wNet+=h3.net;wExtra+=h3.extra;wBrk+=h3.brk;wLch+=h3.lch;});
+// Current month
+var ym2=S.empMon;
+var monthDays=Object.keys(allDays).filter(function(d){return d.startsWith(ym2);}).sort();
+var mNet2=0,mExtra2=0,mBrk2=0,mLch2=0;
+monthDays.forEach(function(d){var h4=compH(allDays[d]);mNet2+=h4.net;mExtra2+=h4.extra;mBrk2+=h4.brk;mLch2+=h4.lch;});
+var MN2=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var p2=ym2.split("-"),mLabel=MN2[parseInt(p2[1])-1]+" "+p2[0];
+function buildTable(days2,label,net,extra,brk,lch){
+if(!days2.length)return'<div class="card" style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="ti ti-list-check" style="font-size:18px;color:var(--accent)"></i><h3 style="font-size:15px;font-weight:600">'+label+'</h3></div><div class="empty-state" style="padding:16px"><i class="ti ti-calendar-off"></i>Sin registros</div></div>';
+var t='<div class="card" style="margin-bottom:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:8px"><i class="ti ti-list-check" style="font-size:18px;color:var(--accent)"></i><h3 style="font-size:15px;font-weight:600">'+label+'</h3></div><div class="export-bar" style="margin-bottom:0"><button class="export-btn excel" onclick="exMyM()"><i class="ti ti-file-spreadsheet"></i>Excel</button><button class="export-btn pdf-btn" onclick="exMyMP()"><i class="ti ti-file-type-pdf"></i>PDF</button></div></div>';
+t+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">';
+t+='<thead><tr style="background:var(--accent-light)"><th style="padding:7px 8px;text-align:left;color:var(--accent-text);font-weight:600">Fecha</th><th style="padding:7px 8px;text-align:center;color:var(--accent-text);font-weight:600">Entrada</th><th style="padding:7px 8px;text-align:center;color:var(--accent-text);font-weight:600">P.Desayuno</th><th style="padding:7px 8px;text-align:center;color:var(--accent-text);font-weight:600">P.Almuerzo</th><th style="padding:7px 8px;text-align:center;color:var(--accent-text);font-weight:600">Salida</th><th style="padding:7px 8px;text-align:center;color:var(--accent-text);font-weight:600">Neto</th><th style="padding:7px 8px;text-align:center;color:var(--accent-text);font-weight:600">Extra</th></tr></thead><tbody>';
+days2.forEach(function(d,i){
+var de=allDays[d].sort(function(a,b){return a.serverTime.localeCompare(b.serverTime);});var hr=compH(de);
+function find2(tp){var e=de.find(function(x){return x.type===tp;});return e?ft(e.serverTime):'<span style="color:var(--text3)">—</span>';}
+var bg2=i%2===0?"":"background:var(--bg2)";
+t+='<tr style="'+bg2+'"><td style="padding:7px 8px;font-weight:500;white-space:nowrap">'+fday(d)+'</td><td style="padding:7px 8px;text-align:center;font-family:var(--mono)">'+find2("CLOCK_IN")+'</td><td style="padding:7px 8px;text-align:center;font-family:var(--mono);font-size:11px">'+find2("BREAK_BREAKFAST")+'</td><td style="padding:7px 8px;text-align:center;font-family:var(--mono);font-size:11px">'+find2("BREAK_LUNCH")+'</td><td style="padding:7px 8px;text-align:center;font-family:var(--mono)">'+find2("CLOCK_OUT")+'</td><td style="padding:7px 8px;text-align:center;font-weight:600;color:var(--accent)">'+fdur(hr.net)+'</td><td style="padding:7px 8px;text-align:center;color:'+(hr.extra>0?"var(--danger)":"var(--text3)")+'">'+( hr.extra>0?"+"+fdur(hr.extra):"—")+'</td></tr>';
+});
+t+='<tr style="background:var(--accent-light);border-top:2px solid var(--accent)"><td colspan="5" style="padding:10px 8px;font-weight:600;color:var(--accent-text)">TOTAL <span style="font-weight:400;font-size:11px;color:var(--text2)">('+days2.length+' días · '+fdur(brk)+' desayuno · '+fdur(lch)+' almuerzo)</span></td><td style="padding:10px 8px;text-align:center;font-size:16px;font-weight:700;color:var(--accent)">'+fdur(net)+'</td><td style="padding:10px 8px;text-align:center;font-size:14px;font-weight:600;color:'+(extra>0?"var(--danger)":"var(--text3)")+'">'+( extra>0?"+"+fdur(extra):"—")+'</td></tr>';
+t+='</tbody></table></div></div>';
+return t;
+}
+var semLabel='Semana actual ('+fday(weekDays[0])+' – '+fday(weekDays[6])+')';
+return schedHtml+buildTable(weekEntryDays,semLabel,wNet,wExtra,wBrk,wLch)+buildTable(monthDays,mLabel,mNet2,mExtra2,mBrk2,mLch2);
+}
+function rProf(){
+var id=S.profileId||S.user.id,e=ge(id);if(!e)return'<div class="empty-state">No encontrado</div>';
+var isA=S.user.role==="admin"||S.user.role==="supervisor",isSelf=id===S.user.id;
+var ini=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+var av=e.role==="admin"?"av-admin":e.role==="supervisor"?"av-supervisor":"av-employee";
+var rl=e.role==="admin"?"Dirección":e.role==="supervisor"?"Supervisor":"Empleado/a";
+var st=uSt(e.id),age=calcAge(e.birthDate),sen=calcSen(e.contractStart),vr=e.vacDays-e.vacUsed;
+var photo=getPhoto(id);
+// ed modes: "admin"=solo admin, "self"=el propio trabajador o admin, false=solo lectura
+function f(icon,label,value,key,edMode){
+var v=value||"—";
+var canEdit=(edMode==="admin"&&isA)||(edMode==="self"&&(isA||isSelf));
+return'<div class="hr-field"><span class="hr-field-label"><i class="ti '+icon+'"></i>'+label+'</span><span class="hr-field-value'+(canEdit?" editable":"")+'"'+(canEdit?' onclick="editHr(\''+id+"','"+key+"','"+esc(String(value||""))+"')\"":"")+'>'+esc(v)+(canEdit?'<i class="ti ti-pencil" style="font-size:11px;margin-left:6px;opacity:.5"></i>':'')+'</span></div>';
+}
+var h='<div class="fade-in">';
+h+='<div style="margin-bottom:16px"><button class="btn-sm btn-outline" onclick="'+(isSelf?"setV(\'clock\')":"S.aTab=\'team\';setV(\'admin\')")+'" style="display:inline-flex"><i class="ti ti-arrow-left"></i>Volver</button></div>';
+// Photo + header — self can also upload their own photo
+var photoBlock='<div style="position:relative;flex-shrink:0">';
+if(photo){
+photoBlock+='<img src="'+photo+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--card-border)">';
+if(isA||isSelf)photoBlock+='<button onclick="upPhoto(\''+id+'\')" title="Cambiar foto" style="position:absolute;bottom:-2px;right:-2px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center"><i class="ti ti-camera"></i></button>';
+if(isA)photoBlock+='<button onclick="delPhoto(\''+id+'\')" title="Eliminar foto" style="position:absolute;top:-2px;right:-2px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center"><i class="ti ti-trash"></i></button>';
+}else{
+var ini2=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+photoBlock+='<div class="avatar '+av+'" style="width:80px;height:80px;font-size:22px">'+ini2+'</div>';
+if(isA||isSelf)photoBlock+='<button onclick="upPhoto(\''+id+'\')" title="Subir foto" style="position:absolute;bottom:-2px;right:-2px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center"><i class="ti ti-camera"></i></button>';
+}
+photoBlock+='</div>';
+h+='<div class="hr-header">'+photoBlock+'<div class="hr-header-info"><h2>'+esc(e.name)+' '+esc(e.surname||"")+'</h2><p>'+esc(e.category||e.dept)+' · '+esc(e.dept)+'</p><div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><span class="hr-tag badge-orange">'+rl+'</span><span class="hr-tag '+st.cls+'">'+st.label+'</span><span class="hr-tag badge-blue">'+esc(e.group||"")+'</span></div>'+(isSelf?'<div style="margin-top:6px;font-size:11px;color:var(--text3)"><i class="ti ti-pencil" style="font-size:11px"></i> Los campos marcados con lápiz son editables por ti</div>':'')+'</div></div>';
+// Datos personales — campos editables por el propio trabajador
+h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-id"></i>Datos personales</div>';
+h+=f("ti-id-badge","DNI / NIE",e.dni,"dni","admin")+dSlot(id,"dni_scan","Copia DNI/NIE");
+h+=f("ti-shield-lock","Nº Seg. Social",e.nss,"nss","admin")+dSlot(id,"nss_doc","Doc. Seg. Social");
+h+=f("ti-cake","Fecha nacimiento",e.birthDate?fd(e.birthDate)+" ("+age+" años)":"","birthDate","admin");
+h+=f("ti-gender-bigender","Género",e.gender==="F"?"Femenino":e.gender==="M"?"Masculino":"Otro","gender","self");
+h+=f("ti-flag","Nacionalidad",e.nationality,"nationality","admin");
+h+=f("ti-home","Dirección",e.address,"address","self");
+h+=f("ti-map-pin","Ciudad",e.city+(e.postal?" — "+e.postal:""),"city","self");
+h+=f("ti-phone","Teléfono fijo",e.phone,"phone","self");
+h+=f("ti-device-mobile","Móvil",e.mobile,"mobile","self");
+h+=f("ti-mail","Email de contacto",e.email,"email","self");
+h+=f("ti-users","Hijos a cargo",String(e.children),"children","self");
+h+=f("ti-wheelchair","Discapacidad",e.disability+(e.disabilityPct>0?" ("+e.disabilityPct+"%)":""),"disability","admin")+dSlot(id,"disability_cert","Certificado discapacidad");
+h+='</div>';
+// Datos laborales — solo admin
+h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-briefcase"></i>Datos laborales</div>';
+h+=f("ti-file-text","Tipo contrato",e.contractType,"contractType","admin")+dSlot(id,"contrato","Contrato firmado");
+h+=f("ti-calendar-event","Inicio contrato",e.contractStart?fd(e.contractStart):"","contractStart","admin");
+h+=f("ti-calendar-off","Fin contrato",e.contractEnd?fd(e.contractEnd):"Indefinido","contractEnd","admin");
+h+=f("ti-clock","Antigüedad",sen,"",false);
+h+=f("ti-building","Departamento",e.dept,"dept","admin");
+h+=f("ti-award","Categoría profesional",e.category,"category","admin");
+h+=f("ti-layers-subtract","Grupo cotización",e.group,"group","admin");
+h+=f("ti-sun","Jornada",e.workday,"workday","admin");
+h+=f("ti-hourglass","Horas/semana",String(e.hoursWeek),"hoursWeek","admin");
+if(isA)h+=f("ti-coins","Salario bruto anual",e.salary||"Confidencial","salary","admin");
+h+=f("ti-credit-card","IBAN",e.iban||"No registrado","iban","self");
+h+=dSlot(id,"nominas","Nóminas")+dSlot(id,"irpf","IRPF / Modelo 145")+dSlot(id,"anexos","Anexos / Prórrogas");
+h+='</div>';
+// Vacaciones — solo admin edita
+h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-beach"></i>Vacaciones y ausencias</div>';
+h+='<div class="metric-grid" style="margin-bottom:12px"><div class="metric"><div class="metric-label">Asignados</div><div class="metric-value">'+e.vacDays+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">días hábiles</div></div><div class="metric"><div class="metric-label">Disfrutados</div><div class="metric-value">'+e.vacUsed+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">días hábiles</div></div><div class="metric"><div class="metric-label" style="color:'+(vr<=5?"var(--danger)":"var(--accent)")+'">Pendientes</div><div class="metric-value" style="color:'+(vr<=5?"var(--danger)":"var(--accent)")+'">'+vr+'</div><div style="font-size:10px;color:'+(vr<=5?"var(--danger-text)":"var(--text3)")+';margin-top:2px">'+(vr<=5&&vr>0?"¡Pocos días!":vr===0?"Agotados":"días hábiles")+'</div></div></div>';
+h+=f("ti-mood-sick","Días baja médica",String(e.sickDays),"sickDays","admin");
+h+=dSlot(id,"bajas","Partes baja médica")+vacSlot(id);
+h+='</div>';
+// Formación — solo admin edita títulos, pero el trabajador puede subir documentos
+h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-school"></i>Formación</div>';
+h+=f("ti-certificate","Titulación",e.education,"education","admin")+dSlot(id,"titulo","Título académico");
+h+=f("ti-rosette","Certificaciones",e.certifications||"Ninguna","certifications","admin")+dSlot(id,"certs","Certificados / Diplomas")+dSlot(id,"prl","Certificado PRL");
+h+='</div>';
+// Contacto de emergencia — editable por el propio trabajador
+h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-emergency-bed"></i>Contacto de emergencia</div>';
+h+=f("ti-user","Nombre",e.emergencyName||"","emergencyName","self");
+h+=f("ti-phone","Teléfono",e.emergencyPhone||"","emergencyPhone","self");
+h+=f("ti-heart","Relación",e.emergencyRel||"","emergencyRel","self");
+h+='</div>';
+// Otros docs
+h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-file-description"></i>Otros documentos</div>';
+h+=dSlot(id,"otros","Documentos adicionales");
+h+='</div>';
+// Notas — solo admin edita, trabajador solo ve
+if(e.notes||isA){h+='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-notes"></i>Notas internas</div><div class="hr-notes" '+(isA?'contenteditable="true" onblur="shr(\''+id+"','notes',this.innerText);toast('Notas guardadas')\"":"")+'>'+esc(e.notes||"Sin notas")+'</div></div>';}
+h+=rExtraBank(id,isA);
+h+='</div>';return h;
+}
+function editHr(eid,field,cur){var val=prompt("Editar "+field.replace(/([A-Z])/g," $1").toLowerCase()+":",cur);if(val===null)return;shr(eid,field,val);addA("HR Edit: "+field+" de "+ge(eid).name,S.user.id);toast("Campo actualizado");ren();}
+function changePin(eid){
+var emp=ge(eid);
+var np=prompt("Nuevo PIN para "+emp.name+" (4 dígitos numéricos):");
+if(np===null)return;
+np=np.trim();
+if(!/^\d{4}$/.test(np)){alert("El PIN debe ser exactamente 4 dígitos numéricos.");return;}
+if(!S.hrE[eid])S.hrE[eid]={};
+S.hrE[eid].pin=np;
+sv();addA("PIN cambiado para: "+emp.name,S.user.id);toast("PIN actualizado para "+emp.name);ren();
+}
+// ── BANCO DE HORAS EXTRA ─────────────────────────────────────────
+// Calcula el total acumulado de horas extra de un empleado (desde todos los fichajes)
+// menos los ajustes de compensación/pago registrados por admin
+function getExtraBank(empId){
+// Sum all extra hours from entries
+var all=ue(empId);
+var days={};
+all.forEach(function(e){var d=e.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(e);});
+var totalExtra=0;
+Object.keys(days).forEach(function(d){totalExtra+=compH(days[d]).extra;});
+// Subtract adjustments (compensated/paid)
+var adjs=S.extraAdj.filter(function(a){return a.empId===empId;});
+var totalAdj=adjs.reduce(function(s,a){return s+(a.ms||0);},0);
+return{
+accumulated:totalExtra,       // raw ms from fichajes
+adjusted:totalAdj,            // ms compensated or paid
+balance:Math.max(0,totalExtra-totalAdj), // pending balance
+adjs:adjs
+};
+}
+// Admin registers a compensation or payment of extra hours
+function addExtraAdj(empId){
+var bank=getExtraBank(empId);
+if(bank.balance<=0){toast("Este trabajador no tiene horas extra pendientes");return;}
+var balH=fdur(bank.balance);
+var type=confirm("¿Compensar con tiempo libre?\n\nAceptar = Tiempo libre\nCancelar = Pago en nómina")?
+"compensacion":"pago";
+var hInput=prompt("Horas a "+( type==="compensacion"?"compensar":"abonar")+" (máx. "+balH+"):\nEjemplo: 2 (para 2 horas) o 1.5 (para 1h 30m)");
+if(hInput===null)return;
+var hNum=parseFloat(hInput.replace(",","."));
+if(isNaN(hNum)||hNum<=0){toast("Introduce un número válido");return;}
+var ms=Math.round(hNum*3600000);
+if(ms>bank.balance){toast("No puedes compensar más horas de las acumuladas ("+balH+")");return;}
+var note=prompt("Nota (opcional):")||"";
+var adj={id:gid(),empId:empId,type:type,ms:ms,hours:hNum,note:note,date:new Date().toISOString(),by:S.user.id};
+S.extraAdj.push(adj);sv();
+var emp=ge(empId);
+addA("H.Extra "+( type==="compensacion"?"compensadas":"abonadas")+": "+fdur(ms)+" — "+emp.name,S.user.id);
+toast(fdur(ms)+" horas extra "+(type==="compensacion"?"compensadas":"abonadas")+" para "+emp.name);ren();
+}
+function deleteExtraAdj(adjId){
+if(!confirm("¿Eliminar este ajuste?"))return;
+S.extraAdj=S.extraAdj.filter(function(a){return a.id!==adjId;});
+sv();toast("Ajuste eliminado");ren();
+}
+// Render overtime bank panel for a given employee (used in admin RRHH tab and in employee profile)
+function rExtraBank(empId,isAdmin){
+var bank=getExtraBank(empId);
+var emp=ge(empId);
+var h='<div class="hr-section"><div class="hr-section-title"><i class="ti ti-flame"></i>Banco de horas extra</div>';
+// Summary metrics
+h+='<div class="metric-grid" style="margin-bottom:14px">';
+h+='<div class="metric"><div class="metric-label"><i class="ti ti-trending-up" style="font-size:14px;color:var(--danger)"></i>Acumuladas</div><div class="metric-value" style="color:var(--danger)">'+fdur(bank.accumulated)+'</div></div>';
+h+='<div class="metric"><div class="metric-label"><i class="ti ti-check" style="font-size:14px;color:var(--green)"></i>Compensadas</div><div class="metric-value" style="color:var(--green-text)">'+fdur(bank.adjusted)+'</div></div>';
+h+='<div class="metric"><div class="metric-label"><i class="ti ti-clock-dollar" style="font-size:14px;color:'+(bank.balance>0?"var(--warn)":"var(--text3)")+'"></i>Pendientes</div><div class="metric-value" style="color:'+(bank.balance>0?"var(--warn-text)":"var(--text3)")+'">'+fdur(bank.balance)+'</div></div>';
+h+='</div>';
+if(isAdmin&&bank.balance>0){
+h+='<div style="margin-bottom:14px"><button class="btn-sm btn-primary" onclick="addExtraAdj(\''+empId+'\')"><i class="ti ti-plus"></i>Registrar compensación / pago</button></div>';
+}
+// Adjustments history
+if(bank.adjs.length){
+h+='<div style="font-size:13px;font-weight:500;margin-bottom:8px;color:var(--text2)">Historial de compensaciones</div>';
+h+='<div style="border:1px solid var(--card-border);border-radius:var(--radius);overflow:hidden">';
+bank.adjs.slice().reverse().forEach(function(a,i){
+var by=EMP.find(function(u){return u.id===a.by;});
+var typeLabel=a.type==="compensacion"?'<span style="background:var(--green-light);color:var(--green-text);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500"><i class="ti ti-calendar-off" style="font-size:10px"></i> Tiempo libre</span>':'<span style="background:var(--warn-light);color:var(--warn-text);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500"><i class="ti ti-currency-euro" style="font-size:10px"></i> Abono nómina</span>';
+h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;'+(i>0?"border-top:1px solid var(--bg2)":"")+';font-size:13px">';
+h+='<div style="display:flex;align-items:center;gap:10px"><div style="font-weight:600;color:var(--text);font-size:14px">'+fdur(a.ms)+'</div>'+typeLabel+'</div>';
+h+='<div style="text-align:right;font-size:12px;color:var(--text2)"><div>'+fd(a.date)+'</div>'+(a.note?'<div style="color:var(--text3)">'+esc(a.note)+'</div>':'')+(by?'<div style="color:var(--text3)">'+esc(by.name)+'</div>':'')+(isAdmin?'<button onclick="deleteExtraAdj(\''+a.id+'\')" style="padding:2px 6px;border-radius:4px;background:var(--danger-light);color:var(--danger-text);font-size:10px;margin-top:3px"><i class="ti ti-trash" style="font-size:10px"></i></button>':'')+'</div>';
+h+='</div>';
+});
+h+='</div>';
+}else{
+h+='<div style="font-size:13px;color:var(--text3);padding:8px 0"><i class="ti ti-circle-check" style="color:var(--green)"></i> Sin compensaciones pendientes</div>';
+}
+h+='</div>';
+return h;
+}
+// State for calendar picker (stored in S)
+// S.vacModal, S.vacEmpId, S.vacReqs[]
+// Each request: {id, empId, from, to, days, note, status:"pending"|"approved"|"rejected", requestedAt, resolvedAt, resolvedBy, resolvedNote}
+function openVacModal(empId){S.vacModal=true;S.vacEmpId=empId;S._vacPick={mon:new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0"),start:null,end:null};ren();}
+function closeVacModal(){S.vacModal=false;S.vacEmpId=null;S._vacPick=null;ren();}
+function vacPickDay(dateStr){
+if(!S._vacPick)return;
+var p=S._vacPick;
+var today=tdy();
+if(dateStr<today)return; // can't pick past
+if(!p.start||p.end){p.start=dateStr;p.end=null;}
+else if(dateStr<p.start){p.start=dateStr;p.end=null;}
+else{p.end=dateStr;}
+ren();
+}
+function vacChgMon(dir){
+if(!S._vacPick)return;
+var p=S._vacPick.mon.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);
+var d=new Date(y,m-1+dir,1);
+S._vacPick.mon=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ren();
+}
+function countWorkDays(from,to){
+var d=new Date(from),end=new Date(to),count=0;
+while(d<=end){var dow=d.getDay();if(dow!==0&&dow!==6)count++;d.setDate(d.getDate()+1);}
+return count;
+}
+function submitVacReq(){
+var p=S._vacPick;
+if(!p||!p.start||!p.end){toast("Selecciona un período completo");return;}
+var note=document.getElementById("vac-note")?document.getElementById("vac-note").value.trim():"";
+var days=countWorkDays(p.start,p.end);
+var req={id:gid(),empId:S.vacEmpId,from:p.start,to:p.end,days:days,note:note,status:"pending",requestedAt:new Date().toISOString(),resolvedAt:null,resolvedBy:null,resolvedNote:""};
+S.vacReqs.push(req);sv();
+addA("Solicitud vacaciones: "+fd(p.start)+" – "+fd(p.end)+" ("+days+" días)",S.vacEmpId);
+// Notify admin in their panel (bell)
+S.notifModal=false;
+closeVacModal();
+toast("Solicitud enviada a Recursos Humanos");
+}
+function resolveVacReq(reqId,status){
+var note=document.getElementById("vac-res-note-"+reqId)?document.getElementById("vac-res-note-"+reqId).value.trim():"";
+var req=S.vacReqs.find(function(r){return r.id===reqId;});
+if(!req)return;
+req.status=status;req.resolvedAt=new Date().toISOString();req.resolvedBy=S.user.id;req.resolvedNote=note;
+sv();
+var emp=ge(req.empId);
+addA("Vacaciones "+(status==="approved"?"aprobadas":"denegadas")+": "+emp.name+" ("+fd(req.from)+"–"+fd(req.to)+")",S.user.id);
+toast("Solicitud "+(status==="approved"?"aprobada":"denegada"));ren();
+}
+function deleteVacReq(reqId){
+if(!confirm("¿Eliminar solicitud?"))return;
+S.vacReqs=S.vacReqs.filter(function(r){return r.id!==reqId;});
+sv();toast("Solicitud eliminada");ren();
+}
+function renderVacModal(){
+if(!S.vacModal||!S._vacPick)return"";
+var p=S._vacPick;
+var ym=p.mon,ps=ym.split("-"),y=parseInt(ps[0]),m=parseInt(ps[1]);
+var MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var first=new Date(y,m-1,1),sDow=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate();
+var today=tdy();
+var cells='<div class="vac-cal-hdr">L</div><div class="vac-cal-hdr">M</div><div class="vac-cal-hdr">X</div><div class="vac-cal-hdr">J</div><div class="vac-cal-hdr">V</div><div class="vac-cal-hdr">S</div><div class="vac-cal-hdr">D</div>';
+var pDays=new Date(y,m-1,0).getDate();
+for(var i=sDow-1;i>=0;i--)cells+='<div class="vac-cal-day vac-other">'+(pDays-i)+'</div>';
+for(var d=1;d<=dim;d++){
+var ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+var dow=(new Date(y,m-1,d).getDay()+6)%7;
+var cls="vac-cal-day";
+if(dow>=5)cls+=" vac-weekend";
+if(ds<today)cls+=" vac-past";
+else{
+if(p.start&&p.end&&ds>p.start&&ds<p.end)cls+=" vac-range";
+if(p.start&&ds===p.start)cls+=" vac-start";
+if(p.end&&ds===p.end)cls+=" vac-end";
+if(ds===today)cls+=" vac-today";
+}
+cells+='<div class="'+cls+'" onclick="vacPickDay(\''+ds+'\')" title="'+ds+'">'+d+'</div>';
+}
+var tc=sDow+dim,rem=tc%7===0?0:7-tc%7;
+for(var i2=1;i2<=rem;i2++)cells+='<div class="vac-cal-day vac-other">'+i2+'</div>';
+var summary="";
+if(p.start&&p.end){var wd=countWorkDays(p.start,p.end);summary='<div style="margin:12px 0;padding:10px 14px;border-radius:var(--radius);background:var(--accent-light);color:var(--accent-text);font-size:13px;display:flex;align-items:center;gap:10px"><i class="ti ti-calendar-check" style="font-size:18px"></i><div><strong>'+fd(p.start)+' — '+fd(p.end)+'</strong><br><strong>'+wd+'</strong> día'+(wd!==1?'s':'')+" hábil"+(wd!==1?'es':'')+" (L-V, sin festivos)"+'</div></div>';}
+else if(p.start)summary='<div style="margin:12px 0;padding:10px 14px;border-radius:var(--radius);background:var(--bg2);color:var(--text2);font-size:13px"><i class="ti ti-calendar"></i> Inicio: <strong>'+fd(p.start)+'</strong> — selecciona la fecha de fin</div>';
+return'<div class="notif-overlay" onclick="if(event.target===this)closeVacModal()"><div class="notif-modal" style="max-width:480px"><div class="notif-header" style="background:var(--accent)"><i class="ti ti-beach"></i><div class="notif-header-text"><h3>Solicitar vacaciones</h3><p>Selecciona el período deseado</p></div></div><div class="notif-body"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><button onclick="vacChgMon(-1)" style="padding:4px 10px;border-radius:6px;background:var(--bg2);font-size:13px"><i class="ti ti-chevron-left"></i></button><strong style="font-size:14px">'+MN[m-1]+' '+y+'</strong><button onclick="vacChgMon(1)" style="padding:4px 10px;border-radius:6px;background:var(--bg2);font-size:13px"><i class="ti ti-chevron-right"></i></button></div><div class="vac-cal-grid">'+cells+'</div>'+summary+'<div style="margin-top:8px"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px">Motivo / observaciones (opcional)</label><textarea id="vac-note" rows="2" placeholder="Viaje, asuntos personales..." style="resize:none;font-size:13px"></textarea></div></div><div class="notif-footer"><button class="btn-sm btn-outline" onclick="closeVacModal()">Cancelar</button><button class="btn-sm btn-primary" onclick="submitVacReq()" '+(p.start&&p.end?"":"disabled style=\"opacity:.5;cursor:not-allowed\"")+'>'+( p.start&&p.end?'<i class="ti ti-send"></i>Enviar solicitud':'Selecciona período')+'</button></div></div></div>';
+}
+// Vacation slot replacement — shows button + list of own requests
+function vacSlot(empId){
+var isSelf=S.user.id===empId;
+var isA=S.user.role==="admin"||S.user.role==="supervisor";
+var myReqs=S.vacReqs.filter(function(r){return r.empId===empId;}).sort(function(a,b){return b.requestedAt.localeCompare(a.requestedAt);});
+var h='<div style="border:1px solid var(--card-border);border-radius:var(--radius);padding:12px;margin-bottom:8px">';
+h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:'+(myReqs.length?"10px":"0px")+'"><div style="display:flex;align-items:center;gap:8px"><i class="ti ti-beach" style="font-size:20px;color:var(--accent)"></i><div><div style="font-size:13px;font-weight:500">Solicitudes de vacaciones</div><div style="font-size:11px;color:var(--text3)">'+myReqs.length+' solicitud'+(myReqs.length!==1?'es':'')+'</div></div></div>';
+if(isSelf)h+='<button class="btn-sm btn-primary" onclick="openVacModal(\''+empId+'\')" style="white-space:nowrap"><i class="ti ti-plus"></i>Nueva solicitud</button>';
+h+='</div>';
+if(myReqs.length){h+='<div style="border-top:1px solid var(--bg2);padding-top:8px">';myReqs.forEach(function(r){var stBadge=r.status==="pending"?'<span class="vac-badge-pending"><i class="ti ti-clock" style="font-size:10px"></i> Pendiente</span>':r.status==="approved"?'<span class="vac-badge-approved"><i class="ti ti-check" style="font-size:10px"></i> Aprobada</span>':'<span class="vac-badge-rejected"><i class="ti ti-x" style="font-size:10px"></i> Denegada</span>';
+h+='<div style="padding:8px 0;border-bottom:1px solid var(--bg2);font-size:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap"><div><strong>'+fd(r.from)+'</strong> → <strong>'+fd(r.to)+'</strong> <span style="color:var(--text2)">('+r.days+' días lab.)</span></div><div style="display:flex;align-items:center;gap:6px">'+stBadge+(isA&&r.status==="pending"?'<button onclick="approveVacInline(\''+r.id+'\')" style="padding:2px 7px;border-radius:5px;background:var(--green-light);color:var(--green-text);font-size:11px;font-weight:500"><i class="ti ti-check"></i></button><button onclick="rejectVacInline(\''+r.id+'\')" style="padding:2px 7px;border-radius:5px;background:var(--danger-light);color:var(--danger-text);font-size:11px;font-weight:500"><i class="ti ti-x"></i></button>':'')+(isA||isSelf?'<button onclick="deleteVacReq(\''+r.id+'\')" style="padding:2px 7px;border-radius:5px;background:var(--bg2);color:var(--text3);font-size:11px"><i class="ti ti-trash"></i></button>':'')+'</div></div>'+(r.note?'<div style="color:var(--text2);margin-top:2px">'+esc(r.note)+'</div>':'')+(r.resolvedNote?'<div style="color:var(--text3);margin-top:2px"><i class="ti ti-message-circle"></i> '+esc(r.resolvedNote)+'</div>':'')+'<div style="color:var(--text3);margin-top:2px">Solicitado: '+fd(r.requestedAt)+'</div></div>';});h+='</div>';}
+h+='</div>';return h;
+}
+function approveVacInline(reqId){
+var note=prompt("Nota para el trabajador (opcional):")||"";
+var req=S.vacReqs.find(function(r){return r.id===reqId;});if(!req)return;
+req.status="approved";req.resolvedAt=new Date().toISOString();req.resolvedBy=S.user.id;req.resolvedNote=note;
+// Auto-update vacUsed for this employee
+if(!S.hrE[req.empId])S.hrE[req.empId]={};
+var base=EMP.find(function(e){return e.id===req.empId;})||{};
+var currentUsed=parseInt(S.hrE[req.empId].vacUsed!==undefined?S.hrE[req.empId].vacUsed:base.vacUsed||0);
+S.hrE[req.empId].vacUsed=currentUsed+req.days;
+sv();var emp=ge(req.empId);addA("Vacaciones aprobadas: "+emp.name+" ("+fd(req.from)+"–"+fd(req.to)+") — "+req.days+" días descontados",S.user.id);toast("Solicitud aprobada · "+req.days+" días descontados de vacaciones");ren();
+}
+function rejectVacInline(reqId){
+var note=prompt("Motivo de denegación:");if(note===null)return;
+var req=S.vacReqs.find(function(r){return r.id===reqId;});if(!req)return;
+// If was previously approved, restore the days
+if(req.status==="approved"&&S.hrE[req.empId]){
+var base2=EMP.find(function(e){return e.id===req.empId;})||{};
+var used2=parseInt(S.hrE[req.empId].vacUsed!==undefined?S.hrE[req.empId].vacUsed:base2.vacUsed||0);
+S.hrE[req.empId].vacUsed=Math.max(0,used2-req.days);
+}
+req.status="rejected";req.resolvedAt=new Date().toISOString();req.resolvedBy=S.user.id;req.resolvedNote=note;
+sv();var emp=ge(req.empId);addA("Vacaciones denegadas: "+emp.name+" ("+fd(req.from)+"–"+fd(req.to)+")",S.user.id);toast("Solicitud denegada");ren();
+}
+// ─────────────────────────────────────────────────────────────────
+function rAdmin(){
+if(!S.aEmp)S.aEmp=EMP[0].id;
+if(!S.aMon){var n=new Date();S.aMon=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");}
+if(!S.aTab)S.aTab="calendar";
+var emp=ge(S.aEmp);
+var todayE=S.entries.filter(function(e){return e.serverTime.startsWith(tdy());});
+var wk=EMP.filter(function(e){return uSt(e.id).label==="Trabajando";}).length;
+return'<div class="fade-in"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h2 style="font-size:18px;font-weight:500">Panel de administración</h2><div class="export-bar" style="margin-bottom:0"><button class="export-btn excel" onclick="exAll()"><i class="ti ti-file-spreadsheet"></i>Excel todos</button><button class="export-btn pdf-btn" onclick="exAllP()"><i class="ti ti-file-type-pdf"></i>PDF todos</button><button class="export-btn" style="background:var(--purple-light);color:var(--purple-text)" onclick="genMonthlyReport(S.aMon)"><i class="ti ti-report"></i>Informe mensual</button></div></div><div class="metric-grid"><div class="metric"><div class="metric-label"><i class="ti ti-users" style="font-size:14px;color:var(--purple)"></i>Equipo</div><div class="metric-value">'+EMP.length+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-check" style="font-size:14px;color:var(--accent)"></i>Trabajando</div><div class="metric-value" style="color:var(--accent)">'+wk+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-clock" style="font-size:14px;color:var(--blue)"></i>Fichajes hoy</div><div class="metric-value">'+todayE.length+'</div></div></div><div class="admin-layout">'+rSidebar()+'<div class="admin-main">'+rEmpH(emp)+'<div class="tab-bar"><button class="tab-btn '+(S.aTab==="today"?"active":"")+'" onclick="S.aTab=\'today\';ren()"><i class="ti ti-users"></i>Hoy</button><button class="tab-btn '+(S.aTab==="heatmap"?"active":"")+'" onclick="S.aTab=\'heatmap\';ren()"><i class="ti ti-layout-grid"></i>Mapa</button><button class="tab-btn '+(S.aTab==="calendar"?"active":"")+'" onclick="S.aTab=\'calendar\';ren()"><i class="ti ti-calendar"></i>Calendario</button><button class="tab-btn '+(S.aTab==="schedule"?"active":"")+'" onclick="S.aTab=\'schedule\';ren()"><i class="ti ti-clock-hour-4"></i>Horario</button><button class="tab-btn '+(S.aTab==="entries"?"active":"")+'" onclick="S.aTab=\'entries\';ren()"><i class="ti ti-list"></i>Fichajes</button><button class="tab-btn '+(S.aTab==="profile"?"active":"")+'" onclick="S.aTab=\'profile\';ren()"><i class="ti ti-user"></i>RRHH</button>'+(function(){var xb=S.extraAdj?0:0;var hasPending=EMP.some(function(e){return getExtraBank(e.id).balance>0;});return'<button class="tab-btn '+(S.aTab==="overtime"?"active":"")+'" onclick="S.aTab=\'overtime\';ren()" style="position:relative"><i class="ti ti-flame"></i>H.Extra'+(hasPending?'<span style="position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--danger)"></span>':'')+'</button>';})()+(function(){var pv=S.vacReqs.filter(function(r){return r.status==="pending";}).length;return'<button class="tab-btn '+(S.aTab==="vacreqs"?"active":"")+'" onclick="S.aTab=\'vacreqs\';ren()" style="position:relative"><i class="ti ti-beach"></i>Vacaciones'+(pv>0?'<span style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;border-radius:8px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px">'+pv+'</span>':'')+'</button>';})()+'<button class="tab-btn '+(S.aTab==="audit"?"active":"")+'" onclick="S.aTab=\'audit\';ren()"><i class="ti ti-shield-check"></i>Auditoría</button></div>'+(S.aTab==="today"?rTeamToday():S.aTab==="heatmap"?rHeatmap():S.aTab==="calendar"?rCal(emp):S.aTab==="schedule"?rSched(emp):S.aTab==="entries"?rEntr(emp):S.aTab==="profile"?rAProf(emp):S.aTab==="overtime"?rOvertimePanel():S.aTab==="vacreqs"?rVacReqs():rAudit())+'</div></div></div>';
+}
+function rSidebar(){return'<div class="admin-sidebar"><div class="search-wrap"><i class="ti ti-search"></i><input type="text" id="asrch" placeholder="Buscar..." oninput="fSb()"></div><div id="aelist" style="padding:4px 0">'+sbList(EMP)+'</div></div>';}
+function sbList(list){return list.map(function(e){var st=uSt(e.id);var sc=st.label==="Trabajando"?"var(--green)":st.label==="Desayuno"||st.label==="Almuerzo"?"var(--warn)":"var(--text3)";var ini=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);var av=e.role==="admin"?"av-admin":e.role==="supervisor"?"av-supervisor":"av-employee";var photo=getPhoto(e.id);var avH=photo?'<img src="'+photo+'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0">':'<div class="avatar '+av+'" style="width:28px;height:28px;font-size:10px">'+ini+'</div>';return'<div class="sidebar-emp '+(S.aEmp===e.id?"active":"")+'" onclick="S.aEmp=\''+e.id+'\';S.aDay=null;ren()">'+avH+'<div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(e.name)+'</div><div style="font-size:10px;color:var(--text3)">'+esc(e.dept)+'</div></div><div class="sidebar-status" style="background:'+sc+'" title="'+st.label+'"></div></div>';}).join("");}
+function fSb(){var q=($("asrch")?$("asrch").value:"").toLowerCase();$("aelist").innerHTML=sbList(EMP.filter(function(e){return e.name.toLowerCase().indexOf(q)>=0||e.dept.toLowerCase().indexOf(q)>=0||e.dni.indexOf(q)>=0;}));}
+function rEmpH(e){
+var st=uSt(e.id),ini=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+var av=e.role==="admin"?"av-admin":e.role==="supervisor"?"av-supervisor":"av-employee";
+var ym=S.aMon,me=ue(e.id).filter(function(x){return x.serverTime.startsWith(ym);});
+var days={};me.forEach(function(x){var d=x.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(x);});
+var tn=0,te=0;Object.keys(days).forEach(function(k){var h=compH(days[k]);tn+=h.net;te+=h.extra;});
+var tl=gtol(e.id);
+var photo2=getPhoto(e.id);var avHtml2=photo2?'<img src="'+photo2+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--card-border);flex-shrink:0">':'<div class="avatar avatar-lg '+av+'">'+ini+'</div>';
+return'<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--card-border)">'+avHtml2+'<div style="flex:1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:16px;font-weight:600">'+esc(e.name)+' '+esc(e.surname||"")+'</span><span class="badge '+st.cls+'" style="font-size:11px">'+st.label+'</span>'+(tl>0?'<span class="tol-badge" style="background:var(--accent-light);color:var(--accent-text)">±'+tl+' min</span>':'')+'</div><div style="font-size:12px;color:var(--text2);margin-top:2px">'+esc(e.category||e.dept)+' · '+esc(e.dni)+'</div></div><div style="text-align:right;font-size:12px;color:var(--text2)"><div><span style="font-weight:600;font-size:16px;color:var(--accent)">'+fdur(tn)+'</span> mes</div>'+(te>0?'<div style="color:var(--danger)">+'+fdur(te)+' extra</div>':'')+'<div>'+Object.keys(days).length+' días</div></div></div><div class="export-bar"><button class="export-btn excel" onclick="exEmp(\''+e.id+'\')"><i class="ti ti-file-spreadsheet"></i>Excel</button><button class="export-btn pdf-btn" onclick="exEmpP(\''+e.id+'\')"><i class="ti ti-file-type-pdf"></i>PDF</button><button class="export-btn excel" onclick="exEmpM(\''+e.id+'\')"><i class="ti ti-calendar"></i>Excel mes</button><button class="export-btn" style="background:var(--warn-light);color:var(--warn-text)" onclick="changePin(\''+e.id+'\')"><i class="ti ti-lock-cog"></i>Cambiar PIN</button></div>';
+}
+// SCHEDULE
+function rSched(emp){
+var sc=gsc(emp.id),tl=gtol(emp.id),isA=S.user.role==="admin";
+var dn=["lun","mar","mie","jue","vie","sab","dom"];
+var dnLabel={lun:"LUN",mar:"MAR",mie:"MIÉ",jue:"JUE",vie:"VIE",sab:"SÁB",dom:"DOM"};
+function dayMins(ds){
+if(!ds||ds.noWork)return 0;
+var t=0;
+function diff(a,b){if(!a||!b||a==="00:00"||b==="00:00")return 0;var ap=a.split(":"),bp=b.split(":");return Math.max(0,(parseInt(bp[0])-parseInt(ap[0]))*60+(parseInt(bp[1])-parseInt(ap[1])));}
+t+=diff(ds.morningStart,ds.morningEnd);
+// Only count afternoon if both fields are set and not 00:00
+if(ds.afternoonStart&&ds.afternoonEnd&&ds.afternoonStart!=="00:00"&&ds.afternoonEnd!=="00:00"){
+t+=diff(ds.afternoonStart,ds.afternoonEnd);
+}
+return t;
+}
+function fmins(m){if(!m)return"—";return Math.floor(m/60)+"h"+(m%60?m%60+"m":"");}
+var h='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h3 style="font-size:15px;font-weight:600">Horario semanal</h3>'+(isA?'<button class="btn-sm btn-primary" onclick="saveSc(\''+emp.id+'\')"><i class="ti ti-device-floppy"></i>Guardar</button>':'')+'</div>';
+h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px"><thead><tr style="font-size:11px;color:var(--text2)"><th style="padding:4px 6px;text-align:left;font-weight:600">Día</th><th style="padding:4px 6px;text-align:center;font-weight:600">Trabaja</th><th style="padding:4px 6px;text-align:center;font-weight:600">Entrada<br><span style="font-weight:400;color:var(--text3)">mañana</span></th><th style="padding:4px 6px;text-align:center;font-weight:600">Salida<br><span style="font-weight:400;color:var(--text3)">mañana</span></th><th style="padding:4px 6px;text-align:center;font-weight:600">Entrada<br><span style="font-weight:400;color:var(--text3)">tarde</span></th><th style="padding:4px 6px;text-align:center;font-weight:600">Salida<br><span style="font-weight:400;color:var(--text3)">tarde</span></th><th style="padding:4px 6px;text-align:center;font-weight:600;color:var(--accent)">Total</th></tr></thead><tbody>';
+var weekTotal=0;
+dn.forEach(function(d){
+var ds=sc[d]||{};
+// Default: sab/dom are noWork unless explicitly set
+var isWeekend=(d==="sab"||d==="dom");
+var noWork=ds.noWork!==undefined?ds.noWork:(isWeekend&&!ds.morningStart);
+var dm=noWork?0:dayMins(ds);weekTotal+=dm;
+var rowBg=noWork?(isWeekend?"background:var(--bg2)":"background:var(--bg2)"):"background:var(--card)";
+var inputAttrs=isA?"":"disabled";
+var inputStyle="padding:5px 6px;font-size:12px;width:90px"+(noWork?";opacity:.3;pointer-events:none":"");
+h+='<tr style="'+rowBg+';border-radius:var(--radius)">';
+// Day label
+h+='<td style="padding:6px 8px;font-weight:600;font-size:12px;color:'+(isWeekend?"var(--purple-text)":"var(--text)")+'">'+(isWeekend?'<i class="ti ti-moon" style="font-size:11px;margin-right:3px;opacity:.6"></i>':'')+dnLabel[d]+'</td>';
+// No-work toggle
+h+='<td style="padding:6px 8px;text-align:center"><input type="checkbox" id="sc-'+d+'-nw" '+(noWork?"":"checked")+' '+(isA?"":"disabled")+' onchange="toggleScDay(\''+d+'\')" title="'+(noWork?"Sin jornada":"Con jornada")+'"></td>';
+// Time inputs
+h+='<td style="padding:3px 4px"><input type="time" id="sc-'+d+'-ms" value="'+(ds.morningStart&&!noWork?ds.morningStart:"")+'" '+inputAttrs+' style="'+inputStyle+'" oninput="updScTotals()"></td>';
+h+='<td style="padding:3px 4px"><input type="time" id="sc-'+d+'-me" value="'+(ds.morningEnd&&!noWork?ds.morningEnd:"")+'" '+inputAttrs+' style="'+inputStyle+'" oninput="updScTotals()"></td>';
+h+='<td style="padding:3px 4px"><input type="time" id="sc-'+d+'-as" value="'+(ds.afternoonStart&&!noWork&&ds.afternoonStart!=="00:00"?ds.afternoonStart:"")+'" '+inputAttrs+' style="'+inputStyle+'" placeholder="opcional" oninput="updScTotals()"></td>';
+h+='<td style="padding:3px 4px"><input type="time" id="sc-'+d+'-ae" value="'+(ds.afternoonEnd&&!noWork&&ds.afternoonEnd!=="00:00"?ds.afternoonEnd:"")+'" '+inputAttrs+' style="'+inputStyle+'" placeholder="opcional" oninput="updScTotals()"></td>';
+h+='<td style="padding:6px 8px;text-align:center"><span class="sched-total" id="sctot-'+d+'">'+fmins(dm)+'</span></td>';
+h+='</tr>';
+});
+h+='</tbody><tfoot><tr style="background:var(--accent-light)"><td colspan="6" style="padding:10px 8px;font-weight:600;color:var(--accent-text);font-size:13px">Total semanal</td><td style="padding:10px 8px;text-align:center;font-size:18px;font-weight:700;color:var(--accent)" id="sctot-week">'+fmins(weekTotal)+'</td></tr></tfoot></table></div>';
+h+='<p style="font-size:11px;color:var(--text3);margin-top:8px"><i class="ti ti-info-circle"></i> Deja los campos de tarde vacíos si el trabajador no tiene jornada partida. Marca el checkbox para indicar si trabaja ese día.</p></div>';
+if(isA){h+='<div class="card"><h3 style="font-size:15px;font-weight:600;margin-bottom:12px">Control de tolerancia</h3><p style="font-size:13px;color:var(--text2);margin-bottom:12px">Margen permitido de retraso o adelanto sobre la hora de entrada programada.</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
+[0,5,10,15].forEach(function(m){h+='<button class="btn-sm '+(tl===m?"btn-primary":"btn-outline")+'" onclick="setTol(\''+emp.id+'\','+m+')">'+(!m?"Sin tolerancia":"± "+m+" min")+'</button>';});
+h+='</div><div style="margin-top:10px;font-size:12px;color:var(--text3)">Actual: '+(tl?"± "+tl+" min":"Sin tolerancia")+'</div></div>';}
+return h;
+}
+function toggleScDay(d){
+// Enable/disable that row's inputs when checkbox changes
+var chk=$("sc-"+d+"-nw");if(!chk)return;
+var active=chk.checked;
+["ms","me","as","ae"].forEach(function(s){var el=$("sc-"+d+"-"+s);if(el){el.disabled=!active;el.style.opacity=active?"1":"0.3";el.style.pointerEvents=active?"":"none";}});
+updScTotals();
+}
+function updScTotals(){
+var dn=["lun","mar","mie","jue","vie","sab","dom"];
+var wt=0;
+function diff(a,b){if(!a||!b)return 0;var ap=a.split(":"),bp=b.split(":");return Math.max(0,(parseInt(bp[0])-parseInt(ap[0]))*60+(parseInt(bp[1])-parseInt(ap[1])));}
+function fmins(m){if(!m)return"—";return Math.floor(m/60)+"h"+(m%60?m%60+"m":"");}
+dn.forEach(function(d){
+var chk=$("sc-"+d+"-nw");var active=chk?chk.checked:false;
+var dm=0;
+if(active){
+var ms=$("sc-"+d+"-ms"),me=$("sc-"+d+"-me"),as=$("sc-"+d+"-as"),ae=$("sc-"+d+"-ae");
+dm+=diff(ms?ms.value:"",me?me.value:"");
+if(as&&ae&&as.value&&ae.value)dm+=diff(as.value,ae.value);
+}
+wt+=dm;
+var el=$("sctot-"+d);if(el)el.textContent=fmins(dm);
+});
+var el=$("sctot-week");if(el)el.textContent=fmins(wt);
+}
+function saveSc(eid){
+var dn=["lun","mar","mie","jue","vie","sab","dom"];
+var sc={},errors=[];
+var dNames={lun:"Lunes",mar:"Martes",mie:"Miércoles",jue:"Jueves",vie:"Viernes",sab:"Sábado",dom:"Domingo"};
+function toMins(t){if(!t||t==="")return null;var p=t.split(":");return parseInt(p[0])*60+parseInt(p[1]);}
+dn.forEach(function(d){
+var chk=$("sc-"+d+"-nw");
+var active=chk?chk.checked:false;
+if(!active){sc[d]={noWork:true};return;}
+var ms=$("sc-"+d+"-ms")?$("sc-"+d+"-ms").value:"";
+var me=$("sc-"+d+"-me")?$("sc-"+d+"-me").value:"";
+var as=$("sc-"+d+"-as")?$("sc-"+d+"-as").value:"";
+var ae=$("sc-"+d+"-ae")?$("sc-"+d+"-ae").value:"";
+// Validate: morning fields required if working
+if(!ms)errors.push(dNames[d]+": falta la hora de entrada de mañana");
+if(!me)errors.push(dNames[d]+": falta la hora de salida de mañana");
+if(ms&&me&&toMins(me)<=toMins(ms))errors.push(dNames[d]+": la salida de mañana ("+me+") debe ser posterior a la entrada ("+ms+")");
+// Afternoon: only validate if at least one field is filled
+var hasAfternoon=as||ae;
+if(hasAfternoon){
+if(as&&!ae)errors.push(dNames[d]+": falta la hora de salida de tarde");
+if(!as&&ae)errors.push(dNames[d]+": falta la hora de entrada de tarde");
+if(as&&ae&&toMins(ae)<=toMins(as))errors.push(dNames[d]+": la salida de tarde ("+ae+") debe ser posterior a la entrada ("+as+")");
+if(as&&me&&toMins(as)<toMins(me))errors.push(dNames[d]+": la entrada de tarde ("+as+") no puede ser anterior a la salida de mañana ("+me+")");
+}
+sc[d]={noWork:false,morningStart:ms,morningEnd:me,afternoonStart:as||"",afternoonEnd:ae||""};
+});
+if(errors.length){alert("Errores en el horario:\n\n"+errors.join("\n"));return;}
+sc.start=sc.lun&&!sc.lun.noWork?sc.lun.morningStart:"08:00";
+S.sched[eid]=sc;sv();addA("Horario actualizado: "+ge(eid).name,S.user.id);toast("Horario guardado");ren();
+}
+function setTol(eid,min){S.tol[eid]=min;sv();addA("Tolerancia: ±"+min+"min para "+ge(eid).name,S.user.id);toast("Tolerancia actualizada: ±"+min+" min");ren();}
+// CALENDAR
+function rCal(emp){
+var ym=S.aMon,p=ym.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);
+var first=new Date(y,m-1,1),last=new Date(y,m,0),sDow=(first.getDay()+6)%7,dim=last.getDate();
+var MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var me=ue(emp.id).filter(function(x){return x.serverTime.startsWith(ym);});
+var dayMap={};me.forEach(function(x){var d=parseInt(x.serverTime.slice(8,10));if(!dayMap[d])dayMap[d]=[];dayMap[d].push(x);});
+var td=new Date(),isTM=td.getFullYear()===y&&td.getMonth()===m-1,tNum=isTM?td.getDate():-1;
+var cells='<div class="cal-header">Lun</div><div class="cal-header">Mar</div><div class="cal-header">Mié</div><div class="cal-header">Jue</div><div class="cal-header">Vie</div><div class="cal-header">Sáb</div><div class="cal-header">Dom</div>';
+var pD=new Date(y,m-1,0).getDate();
+for(var i=sDow-1;i>=0;i--)cells+='<div class="cal-day other-month"><div class="cal-day-num">'+(pD-i)+'</div></div>';
+for(var d=1;d<=dim;d++){var de=dayMap[d]||[];var hrs=de.length?compH(de):null;var has=de.length>0;
+var isLate=false;var sc=gsc(emp.id);var tl=gtol(emp.id);
+var dStr=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+var hlday2=isHoliday(dStr);var hlname2=hlday2?getHolidayName(dStr):"";
+if(has&&sc&&sc.start&&tl>0){var ci=de.find(function(e){return e.type==="CLOCK_IN";});if(ci){var ct=new Date(ci.serverTime);var dayOfWeek=new Date(y,m-1,d).getDay();var dwNames=["dom","lun","mar","mie","jue","vie","sab"];var dwKey=dwNames[dayOfWeek];var schDay=sc[dwKey]||{};var schStart=schDay.start||sc.start||"08:00";var sp2=schStart.split(":");var sh=parseInt(sp2[0]),sm=parseInt(sp2[1]);var sd2=new Date(ct);sd2.setHours(sh,sm,0,0);if((ct-sd2)/60000>tl)isLate=true;}}
+cells+='<div class="cal-day'+(has?" has-entries":"")+(d===tNum?" today":"")+(S.aDay===d?" selected":"")+(isLate?" late":"")+(hlday2?" holiday":"")+'" onclick="S.aDay='+d+';ren()" title="'+(hlday2?hlname2:"")+'"><div class="cal-day-num">'+d+'</div>'+(hlday2?'<div class="cal-holiday-label">'+hlname2+'</div>':'')+(hrs?'<div class="cal-hours">'+fdur(hrs.net)+'</div>':'')+'</div>';
+}
+var tc=sDow+dim,rem=tc%7===0?0:7-tc%7;for(var i2=1;i2<=rem;i2++)cells+='<div class="cal-day other-month"><div class="cal-day-num">'+i2+'</div></div>';
+var detail="";
+if(S.aDay&&dayMap[S.aDay]){var de2=dayMap[S.aDay],hrs2=compH(de2),ds=y+"-"+String(m).padStart(2,"0")+"-"+String(S.aDay).padStart(2,"0");
+detail='<div class="card" style="margin-top:12px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px"><span style="font-weight:600;font-size:14px">'+fday(ds)+'</span><div style="display:flex;gap:12px;font-size:13px;flex-wrap:wrap"><span style="color:var(--accent);font-weight:500">'+fdur(hrs2.net)+' neto</span><span style="color:var(--text2)">'+fdur(hrs2.brk)+' desayuno</span><span style="color:#7C3AED">'+fdur(hrs2.lch)+' almuerzo</span>'+(hrs2.extra>0?'<span style="color:var(--danger)">+'+fdur(hrs2.extra)+' extra</span>':'')+'</div></div>';
+de2.forEach(function(e){detail+='<div class="entry-row"><div style="display:flex;align-items:center;gap:8px"><span class="badge '+TY[e.type].badge+'"><i class="ti '+TY[e.type].icon+'" style="font-size:12px"></i>'+TY[e.type].label+'</span>'+(e.obs?'<span style="font-size:11px;color:var(--text3)">'+esc(e.obs)+'</span>':'')+'</div><div style="display:flex;align-items:center;gap:8px"><span class="mono">'+ft(e.serverTime)+'</span><span class="hash-pill">'+e.hash+'</span></div></div>';});
+detail+='</div>';}
+return'<div><div class="cal-nav"><button onclick="chgMon(-1)" style="background:var(--bg2)"><i class="ti ti-chevron-left"></i></button><h3>'+MN[m-1]+' '+y+'</h3><button onclick="chgMon(1)" style="background:var(--bg2)"><i class="ti ti-chevron-right"></i></button></div><div class="cal-grid">'+cells+'</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--text2)"><span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:#FEF3C7;border:1px solid #F59E0B;flex-shrink:0"></span>Festivo</span><span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent-light);flex-shrink:0"></span>Con fichajes</span><span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--danger-light);flex-shrink:0"></span>Retraso</span></div>'+detail+'</div>';
+}
+function chgMon(dir){var p=S.aMon.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);var d=new Date(y,m-1+dir,1);S.aMon=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");S.aDay=null;ren();}
+// ENTRIES TAB
+function rEntr(emp){
+var ym=S.aMon,ent=ue(emp.id).filter(function(x){return x.serverTime.startsWith(ym);}).sort(function(a,b){return b.serverTime.localeCompare(a.serverTime);});
+if(!ent.length)return'<div class="empty-state"><i class="ti ti-list-check"></i>Sin fichajes este mes</div>';
+var days={};ent.forEach(function(e){var d=e.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(e);});
+var h='<div>';
+Object.keys(days).sort().reverse().forEach(function(d){
+var de=days[d].sort(function(a,b){return a.serverTime.localeCompare(b.serverTime);});var hrs=compH(de);
+h+='<div class="day-block"><div class="day-header"><span class="day-date">'+fday(d)+'</span><div style="display:flex;gap:10px;font-size:13px"><span style="color:var(--accent);font-weight:500">'+fdur(hrs.net)+'</span>'+(hrs.extra>0?'<span style="color:var(--danger)">+'+fdur(hrs.extra)+'</span>':'')+'</div></div>';
+de.forEach(function(e){
+h+='<div style="padding:6px 0;border-bottom:1px solid var(--bg2)">';
+h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="badge '+TY[e.type].badge+'" style="font-size:11px"><i class="ti '+TY[e.type].icon+'" style="font-size:11px"></i>'+TY[e.type].label+'</span><span class="mono" style="font-size:12px">'+ft(e.serverTime)+'</span></div>';
+// Evidence block — admin/supervisor only
+h+='<div style="margin-top:5px;padding:7px 10px;background:var(--bg2);border-radius:8px;font-size:11px;color:var(--text2);display:grid;grid-template-columns:1fr 1fr;gap:3px 12px">';
+h+='<div><i class="ti ti-network" style="font-size:11px;color:var(--accent)"></i> <strong>IP:</strong> '+(e.ip||"—")+'</div>';
+h+='<div><i class="ti ti-device-laptop" style="font-size:11px;color:var(--accent)"></i> <strong>Equipo:</strong> '+(e.deviceLabel||e.device||"—")+'</div>';
+h+='<div style="grid-column:1/-1"><i class="ti ti-map-pin" style="font-size:11px;color:var(--accent)"></i> <strong>Ubicación:</strong> '+(e.geoLabel||(e.geo?"Coords: "+e.geo:"No disponible"))+'</div>';
+if(e.geo)h+='<div style="grid-column:1/-1"><i class="ti ti-link" style="font-size:11px;color:var(--text3)"></i> <a href="https://maps.google.com/?q='+e.geo+'" target="_blank" style="color:var(--blue-text);font-size:10px">Ver en mapa</a> · <span style="color:var(--text3)">Coords: '+e.geo+'</span></div>';
+h+='<div style="grid-column:1/-1"><i class="ti ti-shield-check" style="font-size:11px;color:var(--text3)"></i> <strong>Hash:</strong> <span class="hash-pill">'+e.hash+'</span></div>';
+if(e.obs)h+='<div style="grid-column:1/-1"><i class="ti ti-message-circle" style="font-size:11px;color:var(--text3)"></i> '+esc(e.obs)+'</div>';
+h+='</div></div>';
+});
+h+='</div>';});
+h+='</div>';return h;
+}
+function rAProf(emp){S.profileId=emp.id;var h=rProf();return h.replace(/<div style="margin-bottom:16px"><button.*?<\/button><\/div>/,"");}
+// ── FESTIVOS (nacionales + Canarias + Las Palmas) ─────────────────
+function getHolidays(year){
+var y=year;
+var all=[];
+// ── Calcular Semana Santa ────────────────────────────────────────
+var easter=calcEaster(y);
+var holyThursday=new Date(easter);holyThursday.setDate(easter.getDate()-3);
+var goodFriday=new Date(easter);goodFriday.setDate(easter.getDate()-2);
+all.push(holyThursday.toISOString().slice(0,10)); // Jueves Santo
+all.push(goodFriday.toISOString().slice(0,10));   // Viernes Santo
+// ── Festivos nacionales fijos ────────────────────────────────────
+var national=[
+"01-01", // Año Nuevo
+"01-06", // Epifanía del Señor (Reyes)
+"05-01", // Fiesta del Trabajo
+"08-15", // Asunción de la Virgen
+"10-12", // Fiesta Nacional de España
+"11-01", // Todos los Santos  ← (el calendario 2026 lo pone el 2-nov pero la ley fija 1-nov; usamos el real de 2026)
+"12-06", // Día de la Constitución
+"12-08", // Inmaculada Concepción
+"12-25"  // Natividad del Señor
+];
+national.forEach(function(d){all.push(y+"-"+d);});
+// ── Festivos de Canarias ─────────────────────────────────────────
+var canarias=[
+"05-30"  // Día de Canarias
+];
+canarias.forEach(function(d){all.push(y+"-"+d);});
+// ── Festivos locales Las Palmas de Gran Canaria ──────────────────
+// Varían ligeramente cada año; los más habituales:
+var lasPalmas=[
+"09-08"  // Nuestra Señora del Pino (patrona de Gran Canaria)
+];
+lasPalmas.forEach(function(d){all.push(y+"-"+d);});
+// ── Ajustes específicos por año (cuando un festivo cae en domingo
+//    se traslada al lunes siguiente según el calendario oficial) ──
+var yearSpecific={
+2026:[
+"11-02", // Todos los Santos trasladado al lunes 2 nov (cae domingo el 1)
+"12-07"  // Constitución trasladada al lunes 7 dic (cae domingo el 6)
+],
+2025:[
+"01-07"  // Reyes trasladado (cae domingo el 6)
+]
+};
+// Eliminar los festivos fijos que se trasladan este año
+if(y===2026){
+all=all.filter(function(d){return d!==y+"-11-01"&&d!==y+"-12-06";});
+}
+if(y===2025){
+all=all.filter(function(d){return d!==y+"-01-06";});
+}
+// Añadir los trasladados
+if(yearSpecific[y]){yearSpecific[y].forEach(function(d){all.push(d);});}
+// Deduplicar
+var unique={};all.forEach(function(d){unique[d]=true;});
+return Object.keys(unique);
+}
+function getHolidayName(dateStr){
+var d=dateStr.slice(5); // MM-DD
+var names={
+"01-01":"Año Nuevo","01-06":"Epifanía del Señor","01-07":"Epifanía (traslado)",
+"05-01":"Fiesta del Trabajo","05-30":"Día de Canarias",
+"08-15":"Asunción de la Virgen","09-08":"Ntra. Sra. del Pino",
+"10-12":"Fiesta Nacional","11-01":"Todos los Santos","11-02":"Todos los Santos (traslado)",
+"12-06":"Día de la Constitución","12-07":"Constitución (traslado)",
+"12-08":"Inmaculada Concepción","12-25":"Navidad"
+};
+if(names[d])return names[d];
+// Semana Santa — comprobar dinámicamente
+var y=parseInt(dateStr.slice(0,4));
+var easter=calcEaster(y);
+var ht=new Date(easter);ht.setDate(easter.getDate()-3);
+var hf=new Date(easter);hf.setDate(easter.getDate()-2);
+if(dateStr===ht.toISOString().slice(0,10))return"Jueves Santo";
+if(dateStr===hf.toISOString().slice(0,10))return"Viernes Santo";
+return"Festivo";
+}
+function calcEaster(y){
+var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4;
+var f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30;
+var i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7;
+var m=Math.floor((a+11*h+22*l)/451);
+var month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+return new Date(y,month-1,day);
+}
+function isHoliday(dateStr){
+var year=parseInt(dateStr.slice(0,4));
+return getHolidays(year).indexOf(dateStr)>=0;
+}
+function isWorkDay(dateStr){
+// Solo cuenta días hábiles: lunes (1) a viernes (5), sin festivos
+var dow=new Date(dateStr).getDay();
+return dow>=1&&dow<=5&&!isHoliday(dateStr);
+}
+// Cuenta días hábiles (L-V, sin festivos) entre dos fechas inclusive
+function countWorkDays(from,to){
+var d=new Date(from),end=new Date(to),count=0;
+while(d<=end){
+var ds=d.toISOString().slice(0,10);
+if(isWorkDay(ds))count++;
+d.setDate(d.getDate()+1);
+}
+return count;
+}
+// ── VISTA EQUIPO HOY ─────────────────────────────────────────────
+// ── HEATMAP DE ASISTENCIA ────────────────────────────────────────
+function rHeatmap(){
+var ym=S.aMon,p=ym.split("-"),y=parseInt(p[0]),m=parseInt(p[1]);
+var MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var daysInMonth=new Date(y,m,0).getDate();
+var h='<div>';
+// Monthly stats header
+var totalPresent=0,totalAbsent=0,totalLate=0,totalExtra=0,totalDeficit=0;
+var empStats=EMP.map(function(emp){
+var present=0,absent=0,late=0,extraMs=0,defMin=0;
+for(var d=1;d<=daysInMonth;d++){
+var ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+if(ds>tdy())continue;
+var comp=calcCompliance(emp.id,ds);
+if(comp.status==="nowork")continue;
+if(comp.status==="absent")absent++;
+else{present++;if(comp.diff<0)defMin+=Math.abs(comp.diff);}
+var de2=ue(emp.id,ds);var hrs=compH(de2);
+if(hrs.incidents&&hrs.incidents.some(function(i){return i.type==="LATE";}))late++;
+extraMs+=hrs.extra;
+}
+totalPresent+=present;totalAbsent+=absent;totalLate+=late;totalExtra+=extraMs;totalDeficit+=defMin;
+return{emp:ge(emp.id),present:present,absent:absent,late:late,extraMs:extraMs,defMin:defMin};
+}).sort(function(a,b){return b.absent-a.absent;});
+// Global metrics
+h+='<div class="metric-grid" style="margin-bottom:16px"><div class="metric"><div class="metric-label"><i class="ti ti-check" style="font-size:14px;color:var(--green)"></i>Presencias</div><div class="metric-value" style="color:var(--green-text)">'+totalPresent+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-calendar-x" style="font-size:14px;color:var(--danger)"></i>Ausencias</div><div class="metric-value" style="color:var(--danger)">'+totalAbsent+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-flame" style="font-size:14px;color:var(--warn)"></i>H.Extra total</div><div class="metric-value" style="color:var(--warn-text)">'+fdur(totalExtra)+'</div></div></div>';
+// Heatmap grid per employee
+h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">';
+h+='<thead><tr style="background:var(--bg2)"><th style="padding:6px 8px;text-align:left;font-size:12px;white-space:nowrap">Empleado</th>';
+for(var d=1;d<=daysInMonth;d++){
+var ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+var dow=new Date(ds).getDay();var isWE=(dow===0||dow===6);var isHL=isHoliday(ds);
+h+='<th style="padding:3px 2px;text-align:center;min-width:18px;color:'+(isWE||isHL?"var(--text3)":"var(--text2)")+'">'+(isHL?"F":d)+'</th>';
+}
+h+='<th style="padding:6px 8px;text-align:center">Balance</th></tr></thead><tbody>';
+empStats.forEach(function(row,ri){
+var e=row.emp;var photo=getPhoto(e.id);var ini=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+var avH=photo?'<img src="'+photo+'" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">':'<span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent-light);color:var(--accent-text);align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-right:4px;vertical-align:middle">'+ini+'</span>';
+var rowBg=ri%2===0?"":"background:var(--bg2)";
+h+='<tr style="'+rowBg+'"><td style="padding:4px 8px;white-space:nowrap">'+avH+esc(e.name)+'</td>';
+for(var d2=1;d2<=daysInMonth;d2++){
+var ds2=y+"-"+String(m).padStart(2,"0")+"-"+String(d2).padStart(2,"0");
+if(ds2>tdy()){h+='<td style="padding:2px;text-align:center"><div style="width:14px;height:14px;border-radius:3px;background:var(--bg2);margin:auto"></div></td>';continue;}
+var comp2=calcCompliance(e.id,ds2);var de3=ue(e.id,ds2);var hrs2=compH(de3);
+var dow2=new Date(ds2).getDay();var isWE2=(dow2===0||dow2===6);var isHL2=isHoliday(ds2);
+var cellBg="var(--bg2)";var title="";
+if(isWE2||isHL2){cellBg="transparent";title=isHL2?"Festivo":"Fin de semana";}
+else if(comp2.status==="absent"){cellBg="var(--danger)";title="Ausente";}
+else if(comp2.status==="deficit"){cellBg="var(--warn)";title="Déficit: "+comp2.diffStr;}
+else if(comp2.status==="surplus"){cellBg="var(--green)";title="Exceso: +"+comp2.diffStr;}
+else if(comp2.status==="ok"){cellBg="var(--accent)";title="OK";}
+if(hrs2.incidents&&hrs2.incidents.length)cellBg="var(--purple)";
+h+='<td style="padding:2px;text-align:center" title="'+fday(ds2)+' · '+title+'"><div style="width:14px;height:14px;border-radius:3px;background:'+cellBg+';margin:auto;opacity:.85"></div></td>';
+}
+// Balance column
+var bal2=getHourBalance(e.id,ym);
+h+='<td style="padding:4px 8px;text-align:center;font-weight:600;font-size:11px;color:'+(bal2.positive?"var(--green-text)":"var(--danger-text)")+'">'+bal2.balanceStr+'</td>';
+h+='</tr>';
+});
+h+='</tbody></table></div>';
+// Legend
+h+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--text2)"><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--accent);margin-right:3px;vertical-align:middle"></span>OK</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--warn);margin-right:3px;vertical-align:middle"></span>Déficit</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--danger);margin-right:3px;vertical-align:middle"></span>Ausente</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--green);margin-right:3px;vertical-align:middle"></span>Exceso</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--purple);margin-right:3px;vertical-align:middle"></span>Incidencia</span></div>';
+h+='</div>';
+return h;
+}
+function rOvertimePanel(){
+// Sort by balance descending
+var rows=EMP.map(function(emp){
+var e=ge(emp.id);var bank=getExtraBank(emp.id);
+return{emp:e,bank:bank};
+}).filter(function(r){return r.bank.accumulated>0||r.bank.adjusted>0;})
+.sort(function(a,b){return b.bank.balance-a.bank.balance;});
+if(!rows.length)return'<div class="empty-state"><i class="ti ti-flame"></i>Ningún trabajador tiene horas extra registradas</div>';
+// Totals
+var totAcc=rows.reduce(function(s,r){return s+r.bank.accumulated;},0);
+var totAdj=rows.reduce(function(s,r){return s+r.bank.adjusted;},0);
+var totBal=rows.reduce(function(s,r){return s+r.bank.balance;},0);
+var h='<div>';
+h+='<div class="metric-grid" style="margin-bottom:16px"><div class="metric"><div class="metric-label"><i class="ti ti-trending-up" style="font-size:14px;color:var(--danger)"></i>Total acumulado equipo</div><div class="metric-value" style="color:var(--danger)">'+fdur(totAcc)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-check" style="font-size:14px;color:var(--green)"></i>Total compensado</div><div class="metric-value" style="color:var(--green-text)">'+fdur(totAdj)+'</div></div><div class="metric"><div class="metric-label"><i class="ti ti-clock-dollar" style="font-size:14px;color:var(--warn)"></i>Total pendiente</div><div class="metric-value" style="color:var(--warn-text)">'+fdur(totBal)+'</div></div></div>';
+h+='<div style="border:1px solid var(--card-border);border-radius:var(--radius-lg);overflow:hidden">';
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:0;background:var(--accent-light);padding:8px 14px;font-size:12px;font-weight:600;color:var(--accent-text)"><div>Trabajador</div><div style="text-align:right">Acumuladas</div><div style="text-align:right">Compensadas</div><div style="text-align:right">Pendientes</div><div></div></div>';
+rows.forEach(function(r,i){
+var e=r.emp;var bank=r.bank;
+var photo=getPhoto(e.id);var ini=e.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+var av=e.role==="admin"?"av-admin":e.role==="supervisor"?"av-supervisor":"av-employee";
+var avH=photo?'<img src="'+photo+'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0">':'<div class="avatar '+av+'" style="width:28px;height:28px;font-size:10px;flex-shrink:0">'+ini+'</div>';
+var bg=i%2===0?"":"background:var(--bg2)";
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:0;align-items:center;padding:10px 14px;'+bg+';border-top:1px solid var(--card-border)">';
+h+='<div style="display:flex;align-items:center;gap:8px">'+avH+'<div><div style="font-size:13px;font-weight:500">'+esc(e.name)+'</div><div style="font-size:11px;color:var(--text3)">'+esc(e.dept)+'</div></div></div>';
+h+='<div style="text-align:right;font-size:13px;color:var(--danger);font-weight:500">'+fdur(bank.accumulated)+'</div>';
+h+='<div style="text-align:right;font-size:13px;color:var(--green-text)">'+fdur(bank.adjusted)+'</div>';
+h+='<div style="text-align:right"><span style="font-size:14px;font-weight:600;color:'+(bank.balance>0?"var(--warn-text)":"var(--text3)")+'">'+fdur(bank.balance)+'</span></div>';
+h+='<div style="padding-left:10px">'+(bank.balance>0?'<button class="btn-sm btn-warn" onclick="addExtraAdj(\''+e.id+'\')" style="white-space:nowrap;font-size:11px"><i class="ti ti-plus"></i>Compensar</button>':'<span style="font-size:11px;color:var(--green-text)"><i class="ti ti-check"></i> Al día</span>')+'</div>';
+h+='</div>';
+});
+h+='</div></div>';
+return h;
+}
+function rTeamToday(){
+var today=tdy(),now=Date.now();
+var todayHoliday=isHoliday(today);
+var dow=new Date().getDay();
+var dowName=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"][dow];
+// Group employees by status
+var groups={working:[],breakfast:[],lunch:[],out:[],absent:[],holiday:[]};
+EMP.forEach(function(emp){
+var sc=gsc(emp.id);
+var dowKey=["dom","lun","mar","mie","jue","vie","sab"][dow];
+var hasSchedToday=sc&&sc[dowKey]&&sc[dowKey].morningStart;
+if(todayHoliday||dow===0||dow===6){groups.holiday.push(emp);return;}
+var te=ue(emp.id,today);
+var st=uSt(emp.id);
+var hrs=compH(te);
+var emp2=ge(emp.id);
+var photo=getPhoto(emp.id);
+var ini=emp.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+var av=emp.role==="admin"?"av-admin":emp.role==="supervisor"?"av-supervisor":"av-employee";
+var avH=photo?'<img src="'+photo+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">':'<div class="avatar '+av+'" style="width:36px;height:36px;font-size:11px;flex-shrink:0">'+ini+'</div>';
+var card='<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);cursor:pointer" onclick="S.aEmp=\''+emp.id+'\';S.aTab=\'entries\';ren()">'+avH+'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(emp2.name)+'</div><div style="font-size:11px;color:var(--text3)">'+esc(emp.dept)+'</div></div>';
+if(te.length){card+='<div style="text-align:right;font-size:11px;color:var(--text2)">'+fdur(hrs.net)+'</div>';}
+card+='</div>';
+if(st.label==="Trabajando")groups.working.push(card);
+else if(st.label==="Desayuno")groups.breakfast.push(card);
+else if(st.label==="Almuerzo")groups.lunch.push(card);
+else if(te.some(function(e){return e.type==="CLOCK_OUT";}))groups.out.push(card);
+else groups.absent.push(card);
+});
+function section(title,icon,color,bg,items){
+if(!items.length)return"";
+return'<div style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:var(--radius);background:'+bg+'"><i class="ti '+icon+'" style="color:'+color+';font-size:16px"></i><span style="font-size:13px;font-weight:600;color:'+color+'">'+title+'</span><span style="margin-left:auto;background:'+color+';color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700">'+items.length+'</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">'+items.join("")+'</div></div>';
+}
+var h='<div>';
+if(todayHoliday){
+var hlabel=getHolidays(parseInt(today.slice(0,4))).indexOf(today)>=0?"Día festivo":"Día no laborable";
+h+='<div style="text-align:center;padding:24px;background:var(--warn-light);border-radius:var(--radius);color:var(--warn-text);margin-bottom:16px"><i class="ti ti-calendar-event" style="font-size:32px;display:block;margin-bottom:8px"></i><strong>'+hlabel+'</strong><div style="font-size:13px;margin-top:4px">'+dowName+', '+fd(today)+'</div></div>';
+}else{
+h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h3 style="font-size:15px;font-weight:600">Situación del equipo — '+dowName+' '+fd(today)+'</h3></div>';
+}
+h+=section("Trabajando","ti-check-circle","var(--green-text)","var(--green-light)",groups.working);
+h+=section("En descanso (desayuno)","ti-coffee","var(--warn-text)","var(--warn-light)",groups.breakfast);
+h+=section("En almuerzo","ti-salad","#7C3AED","#F3E8FF",groups.lunch);
+h+=section("Salida registrada","ti-circle-check","var(--blue-text)","var(--blue-light)",groups.out);
+h+=section("Sin fichar hoy","ti-alert-circle","var(--danger-text)","var(--danger-light)",groups.absent);
+if(!groups.working.length&&!groups.breakfast.length&&!groups.lunch.length&&!groups.out.length&&!groups.absent.length){
+h+='<div class="empty-state"><i class="ti ti-moon"></i>Sin actividad registrada hoy</div>';
+}
+h+='</div>';return h;
+}
+function rVacReqs(){
+var all=S.vacReqs.slice().sort(function(a,b){return b.requestedAt.localeCompare(a.requestedAt);});
+var pending=all.filter(function(r){return r.status==="pending";});
+var resolved=all.filter(function(r){return r.status!=="pending";});
+function reqCard(r){
+var emp=ge(r.empId);var photo=getPhoto(r.empId);
+var ini=(emp.name||"?").split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+var av=emp.role==="admin"?"av-admin":emp.role==="supervisor"?"av-supervisor":"av-employee";
+var avH=photo?'<img src="'+photo+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">':'<div class="avatar '+av+'" style="width:36px;height:36px;font-size:12px;flex-shrink:0">'+ini+'</div>';
+var stBadge=r.status==="pending"?'<span class="vac-badge-pending"><i class="ti ti-clock" style="font-size:10px"></i> Pendiente</span>':r.status==="approved"?'<span class="vac-badge-approved"><i class="ti ti-check" style="font-size:10px"></i> Aprobada</span>':'<span class="vac-badge-rejected"><i class="ti ti-x" style="font-size:10px"></i> Denegada</span>';
+var h2='<div style="display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--card-border);border-radius:var(--radius);margin-bottom:8px;background:var(--card)">'+avH+'<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px"><div style="font-weight:600;font-size:14px">'+esc(emp.name)+'<span style="font-size:12px;color:var(--text2);font-weight:400;margin-left:6px">'+esc(emp.dept)+'</span></div>'+stBadge+'</div>';
+h2+='<div style="font-size:13px;margin-bottom:4px"><i class="ti ti-calendar-event" style="color:var(--accent)"></i> <strong>'+fd(r.from)+'</strong> — <strong>'+fd(r.to)+'</strong> · <span style="color:var(--accent);font-weight:600">'+r.days+' día'+(r.days!==1?'s':'')+'</span> laborable'+(r.days!==1?'s':'')+'</div>';
+if(r.note)h2+='<div style="font-size:12px;color:var(--text2);margin-bottom:4px"><i class="ti ti-message-circle"></i> '+esc(r.note)+'</div>';
+h2+='<div style="font-size:11px;color:var(--text3)">Solicitado: '+fd(r.requestedAt)+' '+ft(r.requestedAt)+'</div>';
+if(r.resolvedNote)h2+='<div style="font-size:12px;color:var(--text2);margin-top:4px"><i class="ti ti-info-circle"></i> '+esc(r.resolvedNote)+'</div>';
+if(r.status==="pending"){
+h2+='<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="vac-res-note-'+r.id+'" placeholder="Nota de respuesta (opcional)" style="font-size:12px;padding:6px 10px;flex:1"><button onclick="approveVacInline(\''+r.id+'\')" class="btn-sm btn-green" style="white-space:nowrap"><i class="ti ti-check"></i>Aprobar</button><button onclick="rejectVacInline(\''+r.id+'\')" class="btn-sm btn-danger" style="white-space:nowrap"><i class="ti ti-x"></i>Denegar</button></div>';
+}
+h2+='</div></div>';return h2;
+}
+var h='<div>';
+if(pending.length){h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><i class="ti ti-clock" style="color:var(--warn);font-size:18px"></i><h3 style="font-size:15px;font-weight:600">Pendientes de resolver</h3><span style="background:var(--danger);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700">'+pending.length+'</span></div>';pending.forEach(function(r){h+=reqCard(r);});}
+else{h+='<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px"><i class="ti ti-circle-check" style="font-size:32px;display:block;margin-bottom:8px;color:var(--green)"></i>No hay solicitudes pendientes</div>';}
+if(resolved.length){h+='<div style="display:flex;align-items:center;gap:8px;margin:16px 0 12px"><i class="ti ti-history" style="color:var(--text3);font-size:16px"></i><h3 style="font-size:14px;font-weight:500;color:var(--text2)">Historial ('+resolved.length+')</h3></div>';resolved.forEach(function(r){h+=reqCard(r);});}
+h+='</div>';return h;
+}
+function rAudit(){
+var l=S.audit.slice().sort(function(a,b){return b.time.localeCompare(a.time);}).slice(0,80);
+var cfg=S.notifCfg;
+var adminAlerts=getAdminAlerts();
+var cfgHtml='<div class="card" style="margin-bottom:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><h3 style="font-size:15px;font-weight:600"><i class="ti ti-bell" style="color:var(--accent);margin-right:6px"></i>Alertas de fichaje</h3><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" id="notif-en" '+(cfg.enabled?"checked":"")+' onchange="S.notifCfg.enabled=this.checked;sv();ren()"> Activadas</label></div><p style="font-size:13px;color:var(--text2);margin-bottom:12px">Aviso automático al trabajador cuando olvida fichar la entrada o la salida, basándose en su horario asignado.</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:13px;color:var(--text2)">Margen de tolerancia para avisar:</span><div style="display:flex;gap:6px">'+[30,60,90,120].map(function(m){return'<button class="btn-sm '+(cfg.thresholdMin===m?"btn-primary":"btn-outline")+'" onclick="S.notifCfg.thresholdMin='+m+';sv();ren()">'+( m<60?m+" min":m/60+"h")+'</button>';}).join("")+'</div></div>'+(adminAlerts.length?'<div style="margin-top:12px;padding:10px 14px;border-radius:var(--radius);background:var(--danger-light);color:var(--danger-text);font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span><i class="ti ti-alert-triangle"></i> '+adminAlerts.length+' trabajador'+(adminAlerts.length>1?"es":"")+" con fichaje pendiente</span>"+'<button class="btn-sm btn-danger" onclick="openNotifModal()"><i class="ti ti-bell-ringing"></i>Ver alertas</button></div>':'')+'</div>';
+if(!l.length)return cfgHtml+'<div class="empty-state"><i class="ti ti-shield-check"></i>Sin auditoría</div>';
+return cfgHtml+'<div class="export-bar"><button class="export-btn excel" onclick="exAuX()"><i class="ti ti-file-spreadsheet"></i>Excel</button><button class="export-btn pdf-btn" onclick="exAuP()"><i class="ti ti-file-type-pdf"></i>PDF</button></div><div>'+l.map(function(x){var emp2=EMP.find(function(u){return u.id===x.userId;});return'<div style="padding:6px 0;border-bottom:1px solid var(--bg2)"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">'+esc(x.action)+'</span><span class="mono">'+ft(x.time)+'</span></div><div class="evidence-row"><span>'+(emp2?esc(emp2.name):"")+'</span><span>'+fd(x.time)+'</span><span>IP: '+x.ip+'</span><span class="hash-pill">'+x.hash+'</span></div></div>';}).join("")+'</div>';
+}
+// EXPORTS
+// ── INFORME MENSUAL AUTOMÁTICO ────────────────────────────────────
+function genMonthlyReport(ym){
+// ym = "YYYY-MM", if omitted uses previous month
+if(!ym){var n=new Date();n.setDate(0);ym=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");}
+var MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var p=ym.split("-"),mLabel=MN[parseInt(p[1])-1]+" "+p[0];
+var wb=XLSX.utils.book_new();
+// Sheet 1: Resumen de todos los empleados
+var summary=[["Empleado","DNI","Departamento","Días trabajados","H.Netas","H.Extra","H.Desayuno","H.Almuerzo","Días vac. pendientes","Contrato"]];
+EMP.forEach(function(emp){
+var e=ge(emp.id);
+var me=ue(emp.id).filter(function(x){return x.serverTime.startsWith(ym);});
+var days={};me.forEach(function(x){var d=x.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(x);});
+var tn=0,te2=0,tb=0,tl=0;
+Object.keys(days).forEach(function(k){var h=compH(days[k]);tn+=h.net;te2+=h.extra;tb+=h.brk;tl+=h.lch;});
+var vr=(e.vacDays||23)-(e.vacUsed||0);
+summary.push([e.name+" "+(e.surname||""),e.dni,e.dept,Object.keys(days).length,fdur(tn),fdur(te2),fdur(tb),fdur(tl),vr,e.contractType]);
+});
+var ws1=XLSX.utils.aoa_to_sheet(summary);
+ws1["!cols"]=summary[0].map(function(_,i){return{wch:Math.max.apply(null,summary.map(function(r){return String(r[i]||"").length;}))+2};});
+XLSX.utils.book_append_sheet(wb,ws1,"Resumen "+mLabel);
+// One sheet per employee with detail
+EMP.forEach(function(emp){
+var rows=bRows(emp.id,ym);
+if(rows.length<=2)return; // skip if no data
+var e=ge(emp.id);
+var ws=XLSX.utils.aoa_to_sheet(rows);
+ws["!cols"]=rows[0].map(function(_,i){return{wch:Math.max.apply(null,rows.map(function(r){return String(r[i]||"").length;}))+2};});
+var sheetName=(e.name||emp.id).slice(0,28).replace(/[:\\\/\?\*\[\]]/g,"");
+XLSX.utils.book_append_sheet(wb,ws,sheetName);
+});
+XLSX.writeFile(wb,"AFEDES_Informe_"+ym+".xlsx");
+addA("Informe mensual generado: "+mLabel,S.user.id);
+toast("Informe "+mLabel+" generado");
+}
+function bRows(eid,filter){
+var all=ue(eid).filter(function(x){return!filter||x.serverTime.startsWith(filter);}).sort(function(a,b){return a.serverTime.localeCompare(b.serverTime);});
+var days={};all.forEach(function(e){var d=e.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(e);});
+var rows=[["Fecha","Entrada","P.Desayuno","F.Desayuno","P.Almuerzo","F.Almuerzo","Salida","H.Netas","H.Extra","Observaciones","Hash"]];
+var tn=0,te=0;
+Object.keys(days).sort().forEach(function(d){
+var de=days[d].sort(function(a,b){return a.serverTime.localeCompare(b.serverTime);});var hrs=compH(de);tn+=hrs.net;te+=hrs.extra;
+function find(t){var e=de.find(function(x){return x.type===t;});return e?ft(e.serverTime):"";}
+rows.push([fd(d),find("CLOCK_IN"),find("BREAK_BREAKFAST"),find("BREAK_BREAKFAST_END"),find("BREAK_LUNCH"),find("BREAK_LUNCH_END"),find("CLOCK_OUT"),fdur(hrs.net),fdur(hrs.extra),de.map(function(e){return e.obs;}).filter(Boolean).join("; "),de.map(function(e){return e.hash;}).join(", ")]);
+});
+rows.push([]);rows.push(["TOTAL","","","","","","",fdur(tn),fdur(te),"",""]);
+return rows;
+}
+function dlX(rows,name){var ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map(function(_,i){return{wch:Math.max.apply(null,rows.map(function(r){return String(r[i]||"").length;}))+2};});var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Datos");XLSX.writeFile(wb,name+".xlsx");}
+function dlP(rows,title,name){
+var jp=window.jspdf;var doc=new jp.jsPDF({orientation:"landscape"});
+doc.setFontSize(16);doc.setTextColor(212,96,10);doc.text("AFEDES — "+title,14,15);
+doc.setFontSize(10);doc.setTextColor(100);doc.text("Generado: "+fd(new Date())+" "+ft(new Date()),14,22);
+doc.autoTable({head:[rows[0]],body:rows.slice(1).filter(function(r){return r.length>1;}),startY:28,styles:{fontSize:8,cellPadding:3},headStyles:{fillColor:[212,96,10],textColor:255},alternateRowStyles:{fillColor:[255,240,229]}});
+doc.save(name+".pdf");
+}
+function exEmp(id){var e=ge(id);var rows=bRows(id);dlX(rows,"Fichaje_"+e.name.replace(/\s/g,"_")+"_Total");toast("Excel exportado");}
+function exEmpP(id){var e=ge(id);var rows=bRows(id);dlP(rows,e.name+" — Histórico total","Fichaje_"+e.name.replace(/\s/g,"_")+"_Total");toast("PDF exportado");}
+function exEmpM(id){var e=ge(id);var rows=bRows(id,S.aMon);dlX(rows,"Fichaje_"+e.name.replace(/\s/g,"_")+"_"+S.aMon);toast("Excel mes exportado");}
+function exAll(){
+var ym=S.aMon;var rows=[["Empleado","DNI","Departamento","Días","H.Netas","H.Extra","H.Desayuno","H.Almuerzo","Contrato","Jornada"]];
+EMP.forEach(function(emp){var e=ge(emp.id);var me=ue(emp.id).filter(function(x){return x.serverTime.startsWith(ym);});var days={};me.forEach(function(x){var d=x.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(x);});var tn=0,te=0,tb=0,tl=0;Object.keys(days).forEach(function(k){var h=compH(days[k]);tn+=h.net;te+=h.extra;tb+=h.brk;tl+=h.lch;});
+rows.push([e.name+" "+(e.surname||""),e.dni,e.dept,Object.keys(days).length,fdur(tn),fdur(te),fdur(tb),fdur(tl),e.contractType,e.workday]);});
+dlX(rows,"AFEDES_Todos_"+ym);toast("Excel de todos exportado");
+}
+function exAllP(){
+var ym=S.aMon;var rows=[["Empleado","DNI","Dept","Días","H.Netas","H.Extra","Desayuno","Almuerzo"]];
+EMP.forEach(function(emp){var e=ge(emp.id);var me=ue(emp.id).filter(function(x){return x.serverTime.startsWith(ym);});var days={};me.forEach(function(x){var d=x.serverTime.slice(0,10);if(!days[d])days[d]=[];days[d].push(x);});var tn=0,te=0,tb=0,tl=0;Object.keys(days).forEach(function(k){var h=compH(days[k]);tn+=h.net;te+=h.extra;tb+=h.brk;tl+=h.lch;});
+rows.push([e.name,e.dni,e.dept,Object.keys(days).length,fdur(tn),fdur(te),fdur(tb),fdur(tl)]);});
+dlP(rows,"Todos los empleados — "+ym,"AFEDES_Todos_"+ym);toast("PDF de todos exportado");
+}
+function exMyM(){var u=S.user;var cm=S.empMon||new Date().toISOString().slice(0,7);var rows=bRows(u.id,cm);dlX(rows,"Mi_fichaje_"+cm);toast("Excel exportado");}
+function exMyMP(){var u=S.user;var cm=S.empMon||new Date().toISOString().slice(0,7);var rows=bRows(u.id,cm);dlP(rows,u.name+" — "+cm,"Mi_fichaje_"+cm);toast("PDF exportado");}
+function exAuX(){var rows=[["Fecha","Hora","Acción","Empleado","IP","Hash"]];S.audit.slice().sort(function(a,b){return b.time.localeCompare(a.time);}).forEach(function(l){var emp2=EMP.find(function(u){return u.id===l.userId;});rows.push([fd(l.time),ft(l.time),l.action,emp2?emp2.name:"",l.ip,l.hash]);});dlX(rows,"AFEDES_Auditoria");toast("Excel auditoría exportado");}
+function exAuP(){var rows=[["Fecha","Hora","Acción","Empleado","IP","Hash"]];S.audit.slice().sort(function(a,b){return b.time.localeCompare(a.time);}).forEach(function(l){var emp2=EMP.find(function(u){return u.id===l.userId;});rows.push([fd(l.time),ft(l.time),l.action,emp2?emp2.name:"",l.ip,l.hash]);});dlP(rows,"Log de auditoría","AFEDES_Auditoria");toast("PDF auditoría exportado");}
+// INIT
+// ── HORARIO POR DEFECTO ───────────────────────────────────────────
+// Asigna 8:00-16:00 L-V a los empleados que no tienen horario guardado
+(function applyDefaultSchedule(){
+var DEFAULT_SCHED={
+lun:{noWork:false,morningStart:"08:00",morningEnd:"16:00",afternoonStart:"",afternoonEnd:""},
+mar:{noWork:false,morningStart:"08:00",morningEnd:"16:00",afternoonStart:"",afternoonEnd:""},
+mie:{noWork:false,morningStart:"08:00",morningEnd:"16:00",afternoonStart:"",afternoonEnd:""},
+jue:{noWork:false,morningStart:"08:00",morningEnd:"16:00",afternoonStart:"",afternoonEnd:""},
+vie:{noWork:false,morningStart:"08:00",morningEnd:"16:00",afternoonStart:"",afternoonEnd:""},
+sab:{noWork:true,morningStart:"",morningEnd:"",afternoonStart:"",afternoonEnd:""},
+dom:{noWork:true,morningStart:"",morningEnd:"",afternoonStart:"",afternoonEnd:""},
+start:"08:00"
+};
+var changed=false;
+EMP.forEach(function(emp){
+if(!S.sched[emp.id]||!S.sched[emp.id].lun){
+S.sched[emp.id]=JSON.parse(JSON.stringify(DEFAULT_SCHED));
+changed=true;
+}
+});
+if(changed)localStorage.setItem("af_s",JSON.stringify(S.sched));
+})();
+// ─────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function(){ ren(); initPWA(); });
+if(document.readyState !== 'loading'){ ren(); }
+// ── PWA SETUP ────────────────────────────────────────────────────
+function initPWA(){
+// Inject manifest dynamically
+var manifest={
+name:"AFEDES Registro Horario",
+short_name:"AFEDES Fichaje",
+description:"Sistema de registro horario digital AFEDES",
+start_url:window.location.href,
+display:"standalone",
+background_color:"#FFF9F5",
+theme_color:"#D4600A",
+orientation:"portrait-primary",
+icons:[{src:"https://www.afedes.org/wp-content/uploads/2026/05/logo_afedes_png_naranja.png",sizes:"192x192",type:"image/png"},{src:"https://www.afedes.org/wp-content/uploads/2026/05/logo_afedes_png_naranja.png",sizes:"512x512",type:"image/png"}]
+};
+var blob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+var url=URL.createObjectURL(blob);
+var link=document.getElementById("pwa-manifest");
+if(link)link.href=url;
+// Register service worker for offline support
+if("serviceWorker" in navigator){
+var swCode='const CACHE="afedes-v1";const ASSETS=["'+window.location.href+'"];self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});self.addEventListener("fetch",e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match("'+window.location.href+'"))))});';
+var swBlob=new Blob([swCode],{type:"application/javascript"});
+var swUrl=URL.createObjectURL(swBlob);
+navigator.serviceWorker.register(swUrl,{scope:"./"}).catch(function(){/* SW optional */});
+}
+// Show install prompt on mobile if available
+window.addEventListener("beforeinstallprompt",function(e){
+e.preventDefault();
+if(!localStorage.getItem("pwa-dismissed")){
+var banner=document.createElement("div");
+banner.id="pwa-banner";
+banner.style.cssText="position:fixed;bottom:0;left:0;right:0;background:var(--accent);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:998;font-size:13px;box-shadow:0 -2px 12px rgba(0,0,0,.15)";
+banner.innerHTML='<div style="display:flex;align-items:center;gap:10px"><i class="ti ti-device-mobile" style="font-size:20px"></i><div><strong>Añadir a pantalla de inicio</strong><div style="font-size:11px;opacity:.85">Accede rápido sin abrir el navegador</div></div></div><div style="display:flex;gap:8px"><button onclick="document.getElementById(\'pwa-banner\').remove();localStorage.setItem(\'pwa-dismissed\',\'1\')" style="padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.2);color:#fff;font-size:12px">Ahora no</button><button id="pwa-install" style="padding:6px 12px;border-radius:6px;background:#fff;color:var(--accent);font-size:12px;font-weight:600">Instalar</button></div>';
+document.body.appendChild(banner);
+document.getElementById("pwa-install").addEventListener("click",function(){e.prompt();banner.remove();});
+}
+});
+}
+</script>
+</body>
+</html>
